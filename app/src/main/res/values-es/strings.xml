@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GameVault</string>
+    <string name="trending_games">Juegos en tendencia</string>
+    <string name="top_rated">Mejor valorado</string>
+    <string name="search_games">Buscar juegos...</string>
+    <string name="filter_games">Filtrar juegos</string>
+    <string name="search">Buscar</string>
+    <string name="add_to_library">Añadir a la biblioteca</string>
+    <string name="star">Estrella</string>
+    <string name="discover">Descubrir</string>
+    <string name="library">el catálogo</string>
+    <string name="stats">Estadísticas</string>
+</resources>

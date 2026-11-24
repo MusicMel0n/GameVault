@@ -15,6 +15,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -47,14 +48,14 @@ fun DiscoverScreen(
         Spacer(modifier = Modifier.height(40.dp))
 
         GameCarousel(
-            "Trending Games",
+            stringResource(R.string.trending_games),
             games = sampleTrendingGames,
         )
 
         Spacer(modifier = Modifier.height(40.dp))
 
         GameCarousel(
-            "Top Rated",
+            stringResource(R.string.top_rated),
             games = sampleTopRatedGames
         )
     }
@@ -74,7 +75,7 @@ fun DiscoverSearchBar (
         singleLine = true,
         placeholder = {
             Text(
-                text = "Search games...",
+                text = stringResource(R.string.search_games),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 15.sp
             )
@@ -83,7 +84,7 @@ fun DiscoverSearchBar (
             IconButton(onClick = onFilterClick) {
                 Icon (
                     painter = painterResource(id = R.drawable.ic_filter),
-                    contentDescription = "Filter Games",
+                    contentDescription = stringResource(R.string.filter_games),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -91,7 +92,7 @@ fun DiscoverSearchBar (
         trailingIcon = {
             Icon(
                 painter = painterResource(id = R.drawable.ic_search),
-                contentDescription = "Search",
+                contentDescription = stringResource(R.string.search),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         },

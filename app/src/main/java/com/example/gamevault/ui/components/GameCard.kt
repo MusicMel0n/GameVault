@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -77,7 +78,7 @@ fun GameCard (
             ) {
                 Icon (
                     painter = painterResource(id = R.drawable.ic_star_outline),
-                    contentDescription = "Star",
+                    contentDescription = stringResource(R.string.star),
                     tint = StarGold,
                     modifier = Modifier.size(18.dp)
                 )
@@ -96,7 +97,7 @@ fun GameCard (
                 ) {
                     Icon (
                         painter = painterResource(id = R.drawable.ic_add_circle),
-                        contentDescription = "Add to library",
+                        contentDescription = stringResource(R.string.add_to_library),
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(20.dp)
                     )

@@ -9,6 +9,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
 import com.example.gamevault.ui.navigation.BottomNavItem
 
@@ -33,12 +34,12 @@ fun GameVaultBottomBar(
                 icon = {
                     Icon (
                         painter = painterResource(id = item.iconRes),
-                        contentDescription = item.label
+                        contentDescription = stringResource(item.labelRes)
                     )
                 },
                 label = {
                     Text(
-                        text = item.label,
+                        text = stringResource(item.labelRes),
                         fontSize = 12.sp
                     )
                 },

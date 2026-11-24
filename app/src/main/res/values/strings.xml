@@ -1,3 +1,13 @@
 <resources>
     <string name="app_name">GameVault</string>
+    <string name="trending_games">Trending Games</string>
+    <string name="top_rated">Top Rated</string>
+    <string name="search_games">Search games...</string>
+    <string name="filter_games">Filter Games</string>
+    <string name="search">Search</string>
+    <string name="add_to_library">Add to library</string>
+    <string name="star">Star</string>
+    <string name="discover">Discover</string>
+    <string name="library">Library</string>
+    <string name="stats">Stats</string>
 </resources>
