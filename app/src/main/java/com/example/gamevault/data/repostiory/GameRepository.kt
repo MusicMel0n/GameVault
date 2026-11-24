@@ -1,0 +1,45 @@
+package com.example.gamevault.data.repostiory
+
+import com.example.gamevault.data.remote.IgdbApiService
+import com.example.gamevault.data.remote.IgdbClient
+import com.example.gamevault.data.remote.IgdbGameDto
+import com.example.gamevault.data.remote.toApicalypseBody
+import com.example.gamevault.ui.discover.DiscoverGameUiModel
+import java.util.Locale
+
+//Reference: GenAI see prompt (06)
+
+class GameRepository (
+    private val api: IgdbApiService = IgdbClient.api
+) {
+    suspend fun getTrendingGames(): List<DiscoverGameUiModel> {
+        val body = """
+            fields name, rating, aggregated_rating, cover.url;
+            where rating != null & rating_count > 100 & cover != null;
+            sort rating_count desc;
+            limit 10;
+        """.toApicalypseBody()
+        return api.queryGames(body).map { it.toUiModel() }
+    }
+
+    //Converts igdb api response to ui model mappings
+    private fun IgdbGameDto.toUiModel(): DiscoverGameUiModel {
+        //Convert IGDB url response to format we need and changes it to high res cover
+        val rawUrl = cover?.url.orEmpty()
+        val fullUrl = when {
+            rawUrl.startsWith("//") -> "https:$rawUrl"
+            else -> rawUrl
+        }.replace("t_thumb", "t_cover_big")
+
+        // Convert IGDB 0-100 score to 0.0-5.0 scale
+        val rawScore = rating ?: aggregatedRating ?: 0.0
+        val fiveStarRating = String.format(Locale.US, "%.1f", rawScore / 20.0).toDouble()
+
+        return DiscoverGameUiModel(
+            id = id,
+            title = name ?: "Unknown Title",
+            rating = fiveStarRating,
+            coverUrl = fullUrl
+        )
+    }
+}

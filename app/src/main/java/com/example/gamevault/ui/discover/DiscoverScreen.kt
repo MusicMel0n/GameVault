@@ -3,35 +3,48 @@ package com.example.gamevault.ui.discover
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil.compose.AsyncImage
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.gamevault.ui.theme.GameVaultTheme
 import com.example.gamevault.R
+import com.example.gamevault.data.remote.IgdbClient
+import com.example.gamevault.data.repostiory.GameRepository
 import com.example.gamevault.ui.components.GameCard
-import com.example.gamevault.ui.theme.StarGold
+import java.util.Collections.emptyList
 
 @Composable
 fun DiscoverScreen(
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    viewModel: DiscoverViewModel = viewModel {
+        val repository = GameRepository(api = IgdbClient.api)
+        DiscoverViewModel(repository)
+    }
 ) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var searchQuery by remember { mutableStateOf("") }
+
+    //Reference: GenAI see prompt (05)
+    val isSearching = searchQuery.isNotBlank()
+    val filteredGames = remember(searchQuery, sampleGames) {
+        if (searchQuery.isBlank()) emptyList()
+        else sampleGames.filter { it.title.contains(searchQuery.trim(), ignoreCase = true) }
+    }
 
     Column(
         modifier = modifier
@@ -47,17 +60,65 @@ fun DiscoverScreen(
 
         Spacer(modifier = Modifier.height(40.dp))
 
-        GameCarousel(
-            stringResource(R.string.trending_games),
-            games = sampleTrendingGames,
-        )
+        //Reference: GenAI see prompt (05)
+        if(isSearching) {
+            if(filteredGames.isEmpty()) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(text = "No games found!")
+                }
+            } else {
+                LazyVerticalGrid(
+                    columns = GridCells.Adaptive(minSize = 150.dp),
+                    contentPadding = PaddingValues(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    items(filteredGames, key = { it.id }) { game ->
+                        GameCard(
+                            game = game,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                }
+            }
+        } else {
+            when {
+                uiState.isLoadingTrending -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(200.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator()
+                    }
+                }
+                uiState.trendingError != null -> {
+                    Text(
+                        text = "Error: ${uiState.trendingError}",
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(horizontal = 16.dp)
+                    )
+                }
+                else -> {
+                    GameCarousel(
+                        sectionTitle = stringResource(R.string.trending_games),
+                        games = uiState.trendingGames
+                    )
+                }
+            }
 
-        Spacer(modifier = Modifier.height(40.dp))
+            Spacer(modifier = Modifier.height(40.dp))
 
-        GameCarousel(
-            stringResource(R.string.top_rated),
-            games = sampleTopRatedGames
-        )
+            GameCarousel(
+                stringResource(R.string.top_rated),
+                games = sampleTopRatedGames
+            )
+        }
     }
 }
 
