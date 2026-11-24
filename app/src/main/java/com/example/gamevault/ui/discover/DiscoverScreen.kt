@@ -53,35 +53,53 @@ fun DiscoverScreen(
             .padding(16.dp)
     ) {
         DiscoverSearchBar(
-            query = searchQuery,
-            onQueryChange = { searchQuery = it },
+            query = uiState.searchQuery,
+            onQueryChange = { viewModel.onSearch(it) },
             onFilterClick = { /* We will hook up filters later */ }
         )
 
         Spacer(modifier = Modifier.height(40.dp))
 
         //Reference: GenAI see prompt (05)
-        if(isSearching) {
-            if(filteredGames.isEmpty()) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(text = "No games found!")
+        if(uiState.searchQuery.isNotBlank()) {
+            when {
+                uiState.isSearching -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(200.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator()
+                    }
                 }
-            } else {
-                LazyVerticalGrid(
-                    columns = GridCells.Adaptive(minSize = 150.dp),
-                    contentPadding = PaddingValues(16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier.fillMaxSize()
-                ) {
-                    items(filteredGames, key = { it.id }) { game ->
-                        GameCard(
-                            game = game,
-                            modifier = Modifier.fillMaxWidth()
-                        )
+                uiState.searchError != null -> {
+                    Text(
+                        text = "Error: ${uiState.trendingError}",
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(horizontal = 16.dp)
+                    )
+                }
+                uiState.searchResults.isEmpty() -> {
+                    Text(
+                        text = "No games found for \"${uiState.searchQuery}\"",
+                        modifier = Modifier.padding(horizontal = 16.dp)
+                    )
+                }
+                else -> {
+                    LazyVerticalGrid(
+                        columns = GridCells.Adaptive(minSize = 150.dp),
+                        contentPadding = PaddingValues(16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+                        items(uiState.searchResults, key = { it.id }) { game ->
+                            GameCard(
+                                game = game,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
                     }
                 }
             }
@@ -114,10 +132,31 @@ fun DiscoverScreen(
 
             Spacer(modifier = Modifier.height(40.dp))
 
-            GameCarousel(
-                stringResource(R.string.top_rated),
-                games = sampleTopRatedGames
-            )
+            when {
+                uiState.isLoadingTopRated -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(200.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator()
+                    }
+                }
+                uiState.topRatedError != null -> {
+                    Text(
+                        text = "Error: ${uiState.topRatedError}",
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(horizontal = 16.dp)
+                    )
+                }
+                else -> {
+                    GameCarousel(
+                        sectionTitle = stringResource(R.string.top_rated),
+                        games = uiState.topRatedGames
+                    )
+                }
+            }
         }
     }
 }

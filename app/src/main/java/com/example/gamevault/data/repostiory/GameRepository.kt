@@ -17,8 +17,32 @@ class GameRepository (
             fields name, rating, aggregated_rating, cover.url;
             where rating != null & rating_count > 100 & cover != null;
             sort rating_count desc;
-            limit 10;
+            limit 15;
         """.toApicalypseBody()
+        return api.queryGames(body).map { it.toUiModel() }
+    }
+
+    suspend fun getTopRatedGames(): List<DiscoverGameUiModel> {
+        val body = """
+            fields name, rating, aggregated_rating, total_rating, cover.url;
+            where total_rating != null & total_rating_count >= 50 & cover != null;
+            sort total_rating desc;
+            limit 15;
+        """.toApicalypseBody()
+        return api.queryGames(body).map { it.toUiModel() }
+    }
+
+    suspend fun searchGames(query: String): List<DiscoverGameUiModel> {
+        val sanitized = query.trim().replace("\"", "")
+        if (sanitized.isBlank()) return emptyList()
+
+        val body = """
+            search "$sanitized";
+            fields name, rating, aggregated_rating, cover.url;
+            where cover != null;
+            limit 20;
+        """.toApicalypseBody()
+
         return api.queryGames(body).map { it.toUiModel() }
     }
 

@@ -3,18 +3,30 @@ package com.example.gamevault.ui.discover
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.gamevault.data.repostiory.GameRepository
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.coroutines.cancellation.CancellationException
 
 
 //Reference: GenAI see prompt (07)
 data class DiscoverUiState(
     val trendingGames: List<DiscoverGameUiModel> = emptyList(),
     val isLoadingTrending: Boolean = true,
-    val trendingError: String? = null
+    val trendingError: String? = null,
+
+    val topRatedGames: List<DiscoverGameUiModel> = emptyList(),
+    val isLoadingTopRated: Boolean = true,
+    val topRatedError: String? = null,
+
+    val searchQuery: String = "",
+    val searchResults: List<DiscoverGameUiModel> = emptyList(),
+    val isSearching: Boolean = false,
+    val searchError: String? = null
 )
 
 class DiscoverViewModel(
@@ -26,6 +38,7 @@ class DiscoverViewModel(
 
     init {
         loadTrendingGames()
+        loadTopRatedGames()
     }
 
     fun loadTrendingGames() {
@@ -44,6 +57,64 @@ class DiscoverViewModel(
                     it.copy(
                         isLoadingTrending = false,
                         trendingError = e.message ?: "Failed to load trending games"
+                    )
+                }
+            }
+        }
+    }
+
+    fun loadTopRatedGames() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoadingTopRated = true, topRatedError = null) }
+            try {
+                val games = repository.getTopRatedGames()
+                _uiState.update {
+                    it.copy(
+                        topRatedGames = games,
+                        isLoadingTopRated = false
+                    )
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isLoadingTopRated = false,
+                        topRatedError = e.message ?: "Failed to load trending games"
+                    )
+                }
+            }
+        }
+    }
+
+    //Reference: GenAI see prompt (08)
+    private var searchJob: Job? = null
+
+    fun onSearch(query: String) {
+        _uiState.update { it.copy(searchQuery = query, searchError = null) }
+
+        searchJob?.cancel()
+
+        if (query.isBlank()) {
+            _uiState.update {
+                it.copy(searchResults = emptyList(), isSearching = false, searchError = null)
+            }
+            return
+        }
+
+        searchJob = viewModelScope.launch {
+            delay(350L) // Wait until user pauses typing
+            _uiState.update { it.copy(isSearching = true) }
+            try {
+                val results = repository.searchGames(query)
+                _uiState.update {
+                    it.copy(searchResults = results, isSearching = false)
+                }
+            } catch(e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isSearching = false,
+                        searchError = e.message ?: "Search failed"
                     )
                 }
             }
