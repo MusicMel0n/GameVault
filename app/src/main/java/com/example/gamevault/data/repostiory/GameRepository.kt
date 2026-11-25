@@ -1,5 +1,7 @@
 package com.example.gamevault.data.repostiory
 
+import com.example.gamevault.data.local.GameDao
+import com.example.gamevault.data.local.GameEntity
 import com.example.gamevault.data.remote.IgdbApiService
 import com.example.gamevault.data.remote.IgdbClient
 import com.example.gamevault.data.remote.IgdbGameDto
@@ -10,7 +12,8 @@ import java.util.Locale
 //Reference: GenAI see prompt (06)
 
 class GameRepository (
-    private val api: IgdbApiService = IgdbClient.api
+    private val api: IgdbApiService = IgdbClient.api,
+    private val gameDao: GameDao
 ) {
     suspend fun getTrendingGames(): List<DiscoverGameUiModel> {
         val body = """
@@ -65,5 +68,17 @@ class GameRepository (
             rating = fiveStarRating,
             coverUrl = fullUrl
         )
+    }
+
+    suspend fun addGameToLibrary(game: DiscoverGameUiModel) {
+        val entity = GameEntity(
+            igdbID = game.id,
+            title = game.title,
+            status = "Backlog",
+            rating = 0f,
+            coverUrl = game.coverUrl ?: "",
+            dateAdded = System.currentTimeMillis()
+        )
+        gameDao.insertGame(entity)
     }
 }

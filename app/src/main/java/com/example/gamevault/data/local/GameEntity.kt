@@ -10,7 +10,6 @@ data class GameEntity(
     val gameID: Long = 0L,
     val igdbID: Int,
     val title: String,
-    val platform: String,
     val status: String,
     val rating: Float,
     val coverUrl: String,

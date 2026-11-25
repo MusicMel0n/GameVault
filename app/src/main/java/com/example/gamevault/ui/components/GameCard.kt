@@ -36,7 +36,7 @@ import com.example.gamevault.ui.theme.StarGold
 fun GameCard (
     modifier: Modifier = Modifier,
     game: DiscoverGameUiModel,
-    onAddClick: () -> Unit = {},
+    onAddClick: (DiscoverGameUiModel) -> Unit = {},
 ) {
     Column(
         modifier = modifier
@@ -92,7 +92,7 @@ fun GameCard (
                 Spacer(modifier = Modifier.weight(1f))
 
                 IconButton(
-                    onClick = onAddClick,
+                    onClick = { onAddClick(game) },
                     modifier = Modifier.size(24.dp)
                 ) {
                     Icon (

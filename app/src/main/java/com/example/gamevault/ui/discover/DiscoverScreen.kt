@@ -1,5 +1,6 @@
 package com.example.gamevault.ui.discover
 
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
@@ -23,27 +24,37 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.gamevault.ui.theme.GameVaultTheme
 import com.example.gamevault.R
+import com.example.gamevault.data.local.AppDatabase
+import com.example.gamevault.data.local.GameDao
 import com.example.gamevault.data.remote.IgdbClient
 import com.example.gamevault.data.repostiory.GameRepository
 import com.example.gamevault.ui.components.GameCard
 import java.util.Collections.emptyList
+import androidx.compose.ui.platform.LocalContext
 
 @Composable
 fun DiscoverScreen(
     modifier: Modifier = Modifier,
-    viewModel: DiscoverViewModel = viewModel {
-        val repository = GameRepository(api = IgdbClient.api)
-        DiscoverViewModel(repository)
+    viewModel: DiscoverViewModel = run {
+        val context = LocalContext.current.applicationContext
+        viewModel {
+            val database = AppDatabase.getDatabase(context)
+            val repository = GameRepository(
+                api = IgdbClient.api,
+                gameDao = database.gameDao()
+            )
+            DiscoverViewModel(repository)
+        }
     }
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    var searchQuery by remember { mutableStateOf("") }
+    val context = LocalContext.current
 
-    //Reference: GenAI see prompt (05)
-    val isSearching = searchQuery.isNotBlank()
-    val filteredGames = remember(searchQuery, sampleGames) {
-        if (searchQuery.isBlank()) emptyList()
-        else sampleGames.filter { it.title.contains(searchQuery.trim(), ignoreCase = true) }
+    LaunchedEffect(uiState.userMessage) {
+        uiState.userMessage?.let { message ->
+            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+            viewModel.onMessageShown()
+        }
     }
 
     Column(
@@ -75,7 +86,7 @@ fun DiscoverScreen(
                 }
                 uiState.searchError != null -> {
                     Text(
-                        text = "Error: ${uiState.trendingError}",
+                        text = "Error: ${uiState.searchError}",
                         color = MaterialTheme.colorScheme.error,
                         modifier = Modifier.padding(horizontal = 16.dp)
                     )
@@ -97,7 +108,8 @@ fun DiscoverScreen(
                         items(uiState.searchResults, key = { it.id }) { game ->
                             GameCard(
                                 game = game,
-                                modifier = Modifier.fillMaxWidth()
+                                modifier = Modifier.fillMaxWidth(),
+                                onAddClick = { game -> viewModel.onAddGameClick(game) }
                             )
                         }
                     }
@@ -125,7 +137,8 @@ fun DiscoverScreen(
                 else -> {
                     GameCarousel(
                         sectionTitle = stringResource(R.string.trending_games),
-                        games = uiState.trendingGames
+                        games = uiState.trendingGames,
+                        onAddClick = { game -> viewModel.onAddGameClick(game) }
                     )
                 }
             }
@@ -153,7 +166,8 @@ fun DiscoverScreen(
                 else -> {
                     GameCarousel(
                         sectionTitle = stringResource(R.string.top_rated),
-                        games = uiState.topRatedGames
+                        games = uiState.topRatedGames,
+                        onAddClick = { game -> viewModel.onAddGameClick(game) }
                     )
                 }
             }
@@ -217,6 +231,7 @@ fun DiscoverSearchBar (
 fun GameCarousel(
     sectionTitle: String,
     games: List<DiscoverGameUiModel>,
+    onAddClick: (DiscoverGameUiModel) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier) {
@@ -235,7 +250,10 @@ fun GameCarousel(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             items(games) {
-                game -> GameCard(game = game)
+                game -> GameCard(
+                        game = game,
+                        onAddClick = onAddClick
+                    )
             }
         }
     }

@@ -26,7 +26,9 @@ data class DiscoverUiState(
     val searchQuery: String = "",
     val searchResults: List<DiscoverGameUiModel> = emptyList(),
     val isSearching: Boolean = false,
-    val searchError: String? = null
+    val searchError: String? = null,
+
+    val userMessage: String? = null
 )
 
 class DiscoverViewModel(
@@ -108,6 +110,7 @@ class DiscoverViewModel(
                 _uiState.update {
                     it.copy(searchResults = results, isSearching = false)
                 }
+            // Ensure cancelling a search job isnt treated as a real search error
             } catch(e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -119,5 +122,22 @@ class DiscoverViewModel(
                 }
             }
         }
+    }
+
+    fun onAddGameClick(game: DiscoverGameUiModel) {
+        viewModelScope.launch {
+            try {
+                repository.addGameToLibrary(game)
+                _uiState.update { it.copy(userMessage = "${game.title} added to library") }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _uiState.update { it.copy(userMessage = e.message ?: "Failed to add ${game.title}") }
+            }
+        }
+    }
+
+    fun onMessageShown() {
+        _uiState.update { it.copy(userMessage = null) }
     }
 }
