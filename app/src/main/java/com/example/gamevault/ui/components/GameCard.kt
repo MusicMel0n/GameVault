@@ -22,21 +22,26 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.example.gamevault.R
-import com.example.gamevault.ui.discover.DiscoverGameUiModel
+import com.example.gamevault.ui.model.GameUiModel
 import com.example.gamevault.ui.theme.StarGold
 
 //Reference: GenAI see prompt (03)
 @Composable
 fun GameCard (
     modifier: Modifier = Modifier,
-    game: DiscoverGameUiModel,
-    onAddClick: (DiscoverGameUiModel) -> Unit = {},
+    game: GameUiModel,
+    isInLibrary: Boolean = false,
+    onAddClick: ((GameUiModel) -> Unit)? = null,
+    onRemoveClick: (GameUiModel) -> Unit = {}
 ) {
     Column(
         modifier = modifier
@@ -83,8 +88,21 @@ fun GameCard (
                     modifier = Modifier.size(18.dp)
                 )
 
+                val ratingAnnotatedString = buildAnnotatedString {
+                    withStyle(SpanStyle(fontSize = 15.sp)) {
+                        append("${game.rating}")
+                    }
+                    if (isInLibrary && game.userRating != null) {
+                        withStyle(SpanStyle(fontSize = 12.sp)) {
+                            append(" ")
+                            append("${game.userRating}")
+                            append("(Yours)")
+                        }
+                    }
+                }
+
                 Text(
-                    text = "${game.rating}",
+                    text = ratingAnnotatedString,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 15.sp
                 )
@@ -92,12 +110,12 @@ fun GameCard (
                 Spacer(modifier = Modifier.weight(1f))
 
                 IconButton(
-                    onClick = { onAddClick(game) },
+                    onClick = { if (isInLibrary) onRemoveClick(game) else onAddClick?.invoke(game) },
                     modifier = Modifier.size(24.dp)
                 ) {
                     Icon (
-                        painter = painterResource(id = R.drawable.ic_add_circle),
-                        contentDescription = stringResource(R.string.add_to_library),
+                        painter = if (isInLibrary) painterResource(id = R.drawable.ic_delete) else painterResource(id = R.drawable.ic_add_circle),
+                        contentDescription = if (isInLibrary) stringResource(R.string.remove_from_library) else stringResource(R.string.add_to_library),
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(20.dp)
                     )

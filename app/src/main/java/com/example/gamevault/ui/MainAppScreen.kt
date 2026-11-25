@@ -7,6 +7,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import com.example.gamevault.ui.components.GameVaultBottomBar
 import com.example.gamevault.ui.discover.DiscoverScreen
+import com.example.gamevault.ui.library.LibraryScreen
 import com.example.gamevault.ui.navigation.BottomNavItem
 
 //Reference: GenAI see prompt (04)
@@ -26,7 +27,7 @@ fun MainAppScreen() {
         Box(modifier = Modifier.padding(innerPadding)) {
             when (selectedTab) {
                 BottomNavItem.Discover -> DiscoverScreen()
-                BottomNavItem.Library -> { /* LibraryScreen() */ }
+                BottomNavItem.Library -> LibraryScreen()
                 BottomNavItem.Stats -> { /* ProfileScreen() */ }
             }
         }

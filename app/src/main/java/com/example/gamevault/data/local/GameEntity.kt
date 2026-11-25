@@ -11,7 +11,8 @@ data class GameEntity(
     val igdbID: Int,
     val title: String,
     val status: String,
-    val rating: Float,
+    val rating: Double,
+    val rawgRating: Double = 0.0,
     val coverUrl: String,
     val dateAdded: Long
 )

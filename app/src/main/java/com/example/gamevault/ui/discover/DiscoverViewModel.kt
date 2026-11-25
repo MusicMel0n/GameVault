@@ -3,6 +3,7 @@ package com.example.gamevault.ui.discover
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.gamevault.data.repostiory.GameRepository
+import com.example.gamevault.ui.model.GameUiModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,20 +16,22 @@ import kotlin.coroutines.cancellation.CancellationException
 
 //Reference: GenAI see prompt (07)
 data class DiscoverUiState(
-    val trendingGames: List<DiscoverGameUiModel> = emptyList(),
+    val trendingGames: List<GameUiModel> = emptyList(),
     val isLoadingTrending: Boolean = true,
     val trendingError: String? = null,
 
-    val topRatedGames: List<DiscoverGameUiModel> = emptyList(),
+    val topRatedGames: List<GameUiModel> = emptyList(),
     val isLoadingTopRated: Boolean = true,
     val topRatedError: String? = null,
 
     val searchQuery: String = "",
-    val searchResults: List<DiscoverGameUiModel> = emptyList(),
+    val searchResults: List<GameUiModel> = emptyList(),
     val isSearching: Boolean = false,
     val searchError: String? = null,
 
-    val userMessage: String? = null
+    val userMessage: String? = null,
+
+    val savedGameIds: Set<Int> = emptySet(),
 )
 
 class DiscoverViewModel(
@@ -39,6 +42,11 @@ class DiscoverViewModel(
     val uiState: StateFlow<DiscoverUiState> = _uiState.asStateFlow()
 
     init {
+        viewModelScope.launch {
+            repository.getSavedGameIds().collect { ids ->
+                _uiState.update { it.copy(savedGameIds = ids) }
+            }
+        }
         loadTrendingGames()
         loadTopRatedGames()
     }
@@ -124,7 +132,7 @@ class DiscoverViewModel(
         }
     }
 
-    fun onAddGameClick(game: DiscoverGameUiModel) {
+    fun onAddGameClick(game: GameUiModel) {
         viewModelScope.launch {
             try {
                 repository.addGameToLibrary(game)
@@ -133,6 +141,21 @@ class DiscoverViewModel(
                 throw e
             } catch (e: Exception) {
                 _uiState.update { it.copy(userMessage = e.message ?: "Failed to add ${game.title}") }
+            }
+        }
+    }
+
+    fun onRemoveGameClick(game: GameUiModel) {
+        viewModelScope.launch {
+            try {
+                repository.removeGameFromLibrary(game.id)
+                _uiState.update { it.copy(userMessage = "${game.title} removed from library") }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(userMessage = e.message ?: "Failed to remove ${game.title}")
+                }
             }
         }
     }

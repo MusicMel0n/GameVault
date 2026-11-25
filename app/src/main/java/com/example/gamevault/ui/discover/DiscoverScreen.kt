@@ -31,6 +31,7 @@ import com.example.gamevault.data.repostiory.GameRepository
 import com.example.gamevault.ui.components.GameCard
 import java.util.Collections.emptyList
 import androidx.compose.ui.platform.LocalContext
+import com.example.gamevault.ui.model.GameUiModel
 
 @Composable
 fun DiscoverScreen(
@@ -109,7 +110,9 @@ fun DiscoverScreen(
                             GameCard(
                                 game = game,
                                 modifier = Modifier.fillMaxWidth(),
-                                onAddClick = { game -> viewModel.onAddGameClick(game) }
+                                isInLibrary = game.id in uiState.savedGameIds,
+                                onAddClick = { game -> viewModel.onAddGameClick(game) },
+                                onRemoveClick = { game -> viewModel.onRemoveGameClick(game) }
                             )
                         }
                     }
@@ -138,7 +141,9 @@ fun DiscoverScreen(
                     GameCarousel(
                         sectionTitle = stringResource(R.string.trending_games),
                         games = uiState.trendingGames,
-                        onAddClick = { game -> viewModel.onAddGameClick(game) }
+                        savedGameIds = uiState.savedGameIds,
+                        onAddClick = { game -> viewModel.onAddGameClick(game) },
+                        onRemoveClick = { game -> viewModel.onRemoveGameClick(game) }
                     )
                 }
             }
@@ -167,7 +172,9 @@ fun DiscoverScreen(
                     GameCarousel(
                         sectionTitle = stringResource(R.string.top_rated),
                         games = uiState.topRatedGames,
-                        onAddClick = { game -> viewModel.onAddGameClick(game) }
+                        savedGameIds = uiState.savedGameIds,
+                        onAddClick = { game -> viewModel.onAddGameClick(game) },
+                        onRemoveClick = { game -> viewModel.onRemoveGameClick(game) }
                     )
                 }
             }
@@ -230,8 +237,10 @@ fun DiscoverSearchBar (
 @Composable
 fun GameCarousel(
     sectionTitle: String,
-    games: List<DiscoverGameUiModel>,
-    onAddClick: (DiscoverGameUiModel) -> Unit,
+    games: List<GameUiModel>,
+    savedGameIds: Set<Int>,
+    onAddClick: (GameUiModel) -> Unit,
+    onRemoveClick: (GameUiModel) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier) {
@@ -252,7 +261,9 @@ fun GameCarousel(
             items(games) {
                 game -> GameCard(
                         game = game,
-                        onAddClick = onAddClick
+                        isInLibrary = game.id in savedGameIds,
+                        onAddClick = onAddClick,
+                        onRemoveClick = onRemoveClick
                     )
             }
         }

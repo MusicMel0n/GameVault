@@ -15,4 +15,10 @@ interface GameDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertGame(game: GameEntity)
+
+    @Query("SELECT igdbID FROM games")
+    fun getSavedGameIds(): Flow<List<Int>>
+
+    @Query("DELETE FROM games WHERE igdbID = :igdbId")
+    suspend fun deleteGameById(igdbId: Int)
 }
