@@ -29,12 +29,30 @@ data class IgdbGameDto(
     val rating: Double? = null,
     @SerializedName("aggregated_rating") val aggregatedRating: Double? = null,
     //IGDB returns cover as a json object so we store it in a different class
-    val cover: IgdbCoverDto? = null
+    val cover: IgdbImageDto? = null,
+    // Extra fields for details screen
+    val summary: String? = null,
+    @SerializedName("first_release_date") val firstReleaseDate: Long? = null,
+    val artworks: List<IgdbImageDto>? = null,
+    val screenshots: List<IgdbImageDto>? = null,
+    val genres: List<IgdbGenreDto>? = null,
+    @SerializedName("involved_companies") val involvedCompanies: List<IgdbInvolvedCompanyDto>? = null
+)
+data class IgdbImageDto(
+    val url: String? = null
 )
 
-//We only want the cover url
-data class IgdbCoverDto(
-    val url: String? = null
+data class IgdbGenreDto(
+    val name: String? = null
+)
+
+data class IgdbInvolvedCompanyDto(
+    val developer: Boolean? = null,
+    val company: IgdbCompanyDto? = null
+)
+
+data class IgdbCompanyDto(
+    val name: String? = null
 )
 
 //Helper which converts plain text query to OkHttp RequestBody

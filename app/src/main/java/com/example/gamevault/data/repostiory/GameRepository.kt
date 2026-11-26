@@ -5,10 +5,14 @@ import com.example.gamevault.data.local.GameEntity
 import com.example.gamevault.data.remote.IgdbApiService
 import com.example.gamevault.data.remote.IgdbClient
 import com.example.gamevault.data.remote.IgdbGameDto
+import com.example.gamevault.data.remote.IgdbImageDto
 import com.example.gamevault.data.remote.toApicalypseBody
+import com.example.gamevault.ui.model.GameDetailsUiModel
 import com.example.gamevault.ui.model.GameUiModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import java.time.Instant
+import java.time.ZoneOffset
 import java.util.Locale
 
 //Reference: GenAI see prompt (06)
@@ -96,5 +100,80 @@ class GameRepository (
 
     fun getGamesInLibrary(): Flow<List<GameEntity>> {
         return gameDao.getAllGames()
+    }
+
+    suspend fun getGameDetails(gameId: Int): GameDetailsUiModel? {
+        val body = """
+        fields name, rating, aggregated_rating,
+               summary, first_release_date,
+               cover.url, artworks.url, screenshots.url,
+               genres.name, involved_companies.company.name, involved_companies.developer;
+        where id = $gameId;
+        limit 1;
+    """.toApicalypseBody()
+
+        return api.queryGames(body).firstOrNull()?.toDetailsUiModel()
+    }
+
+    //Reference: GenAI see prompt (13)
+    private fun IgdbGameDto.toDetailsUiModel(): GameDetailsUiModel {
+        val coverUrl = convertUrl(cover?.url)
+
+        val rawBanner = artworks?.firstOrNull()?.url ?: screenshots?.firstOrNull()?.url
+        val bannerUrl = convertUrl(rawBanner, "t_screenshot_big").ifBlank { null }
+
+        val releaseYear = firstReleaseDate?.let { epochSeconds ->
+            Instant.ofEpochSecond(epochSeconds)
+                .atZone(ZoneOffset.UTC)
+                .year
+                .toString()
+        }.orEmpty()
+
+        val developer = involvedCompanies
+            ?.firstOrNull { it.developer == true }
+            ?.company
+            ?.name
+            ?: involvedCompanies
+                ?.firstOrNull()
+                ?.company
+                ?.name
+                .orEmpty()
+
+        val genreNames = genres
+            ?.mapNotNull { it.name?.takeIf { genre -> genre.isNotBlank() } }
+            ?.take(3)
+            .orEmpty()
+
+        val rawScore = rating ?: aggregatedRating ?: 0.0
+        val fiveStarRating = String.format(Locale.US, "%.1f", rawScore / 20.0).toDouble()
+
+        return GameDetailsUiModel(
+            title = name.orEmpty(),
+            rating = fiveStarRating,
+            status = null,
+            userRating = null,
+            coverUrl = coverUrl,
+            bannerUrl = bannerUrl,
+            releaseYear = releaseYear,
+            developer = developer,
+            genres = genreNames,
+            description = summary.orEmpty()
+        )
+    }
+
+    fun convertUrl(rawUrl: String?, imageSize: String = "t_cover_big"): String {
+        if (rawUrl.isNullOrBlank()) return ""
+
+        val withScheme = if (rawUrl.startsWith("//")) {
+            "https:$rawUrl"
+        } else {
+            rawUrl
+        }
+
+        return withScheme.replace("t_thumb", imageSize)
+    }
+
+    fun getGameFromLibrary(igdbId: Int): Flow<GameEntity?> {
+        return gameDao.getGameById(igdbId)
     }
 }

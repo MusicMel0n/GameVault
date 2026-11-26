@@ -52,6 +52,7 @@ import com.example.gamevault.data.remote.IgdbClient
 import com.example.gamevault.data.repostiory.GameRepository
 import com.example.gamevault.ui.components.GameCard
 import com.example.gamevault.ui.discover.DiscoverSearchBar
+import com.example.gamevault.ui.model.GameUiModel
 import com.example.gamevault.ui.theme.StarGold
 
 private val LibraryFilters = listOf("All", "Playing", "Backlog", "Completed")
@@ -59,6 +60,7 @@ private val LibraryFilters = listOf("All", "Playing", "Backlog", "Completed")
 @Composable
 fun LibraryScreen(
     modifier: Modifier = Modifier,
+    onGameClick: (GameUiModel) -> Unit = {},
     viewModel: LibraryViewModel = run {
         val context = LocalContext.current.applicationContext
         viewModel {
@@ -185,7 +187,8 @@ fun LibraryScreen(
                         game = game,
                         modifier = Modifier.fillMaxWidth(),
                         isInLibrary = true,
-                        onRemoveClick = { game -> viewModel.onRemoveGameClick(game) }
+                        onRemoveClick = { game -> viewModel.onRemoveGameClick(game) },
+                        onGameClick = onGameClick
                     )
                 }
             }
@@ -234,7 +237,8 @@ fun LibraryScreen(
                         Card(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(100.dp)
+                                .height(100.dp),
+                            onClick = { onGameClick(game) }
                         ) {
                             Row(
                                 modifier = Modifier.padding(10.dp)

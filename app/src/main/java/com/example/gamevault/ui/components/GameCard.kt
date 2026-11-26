@@ -1,6 +1,7 @@
 package com.example.gamevault.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -42,7 +43,8 @@ fun GameCard (
     game: GameUiModel,
     isInLibrary: Boolean = false,
     onAddClick: ((GameUiModel) -> Unit)? = null,
-    onRemoveClick: (GameUiModel) -> Unit = {}
+    onRemoveClick: (GameUiModel) -> Unit = {},
+    onGameClick: (GameUiModel) -> Unit = {}
 ) {
     Column(
         modifier = modifier
@@ -60,6 +62,7 @@ fun GameCard (
                 .fillMaxWidth()
                 .height(185.dp)
                 .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                .clickable { (onGameClick(game)) }
         )
 
         Column(
@@ -117,7 +120,7 @@ fun GameCard (
                     Icon (
                         painter = if (isInLibrary) painterResource(id = R.drawable.ic_delete) else painterResource(id = R.drawable.ic_add_circle),
                         contentDescription = if (isInLibrary) stringResource(R.string.remove_from_library) else stringResource(R.string.add_to_library),
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = if(isInLibrary) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(20.dp)
                     )
                 }

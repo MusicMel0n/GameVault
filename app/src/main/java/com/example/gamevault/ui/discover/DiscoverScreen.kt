@@ -31,11 +31,13 @@ import com.example.gamevault.data.repostiory.GameRepository
 import com.example.gamevault.ui.components.GameCard
 import java.util.Collections.emptyList
 import androidx.compose.ui.platform.LocalContext
+import com.example.gamevault.ui.details.DetailsScreen
 import com.example.gamevault.ui.model.GameUiModel
 
 @Composable
 fun DiscoverScreen(
     modifier: Modifier = Modifier,
+    onGameClick: (GameUiModel) -> Unit = {},
     viewModel: DiscoverViewModel = run {
         val context = LocalContext.current.applicationContext
         viewModel {
@@ -143,6 +145,7 @@ fun DiscoverScreen(
                         games = uiState.trendingGames,
                         savedGameIds = uiState.savedGameIds,
                         onAddClick = { game -> viewModel.onAddGameClick(game) },
+                        onGameClick = onGameClick,
                         onRemoveClick = { game -> viewModel.onRemoveGameClick(game) }
                     )
                 }
@@ -174,6 +177,7 @@ fun DiscoverScreen(
                         games = uiState.topRatedGames,
                         savedGameIds = uiState.savedGameIds,
                         onAddClick = { game -> viewModel.onAddGameClick(game) },
+                        onGameClick = onGameClick,
                         onRemoveClick = { game -> viewModel.onRemoveGameClick(game) }
                     )
                 }
@@ -241,6 +245,7 @@ fun GameCarousel(
     savedGameIds: Set<Int>,
     onAddClick: (GameUiModel) -> Unit,
     onRemoveClick: (GameUiModel) -> Unit,
+    onGameClick: (GameUiModel) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier) {
@@ -263,7 +268,8 @@ fun GameCarousel(
                         game = game,
                         isInLibrary = game.id in savedGameIds,
                         onAddClick = onAddClick,
-                        onRemoveClick = onRemoveClick
+                        onRemoveClick = onRemoveClick,
+                        onGameClick = onGameClick
                     )
             }
         }

@@ -21,4 +21,7 @@ interface GameDao {
 
     @Query("DELETE FROM games WHERE igdbID = :igdbId")
     suspend fun deleteGameById(igdbId: Int)
+
+    @Query("SELECT * FROM games WHERE igdbID = :igdbId")
+    fun getGameById(igdbId: Int): Flow<GameEntity?>
 }
