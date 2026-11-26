@@ -1,25 +1,46 @@
 package com.example.gamevault.ui.library
 
 import android.widget.Toast
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.runtime.*
+import androidx.compose.ui.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.gamevault.R
 import com.example.gamevault.data.local.AppDatabase
 import com.example.gamevault.data.remote.IgdbClient
 import com.example.gamevault.data.repostiory.GameRepository
 import com.example.gamevault.ui.components.GameCard
+import com.example.gamevault.ui.discover.DiscoverSearchBar
+
+private val LibraryFilters = listOf("All", "Playing", "Backlog", "Completed")
 
 @Composable
 fun LibraryScreen(
@@ -39,6 +60,9 @@ fun LibraryScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
+    var isGridView by remember { mutableStateOf(true) }
+    var selectedFilter by remember { mutableStateOf("All") }
+
     LaunchedEffect(uiState.userMessage) {
         uiState.userMessage?.let { message ->
             Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
@@ -46,20 +70,159 @@ fun LibraryScreen(
         }
     }
 
-    LazyVerticalGrid(
-        columns = GridCells.Adaptive(minSize = 150.dp),
-        contentPadding = PaddingValues(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        modifier = Modifier.fillMaxSize()
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .padding(16.dp)
     ) {
-        items(uiState.gamesInLibrary, key = { it.id }) { game ->
-            GameCard(
-                game = game,
-                modifier = Modifier.fillMaxWidth(),
-                isInLibrary = true,
-                onRemoveClick = { game -> viewModel.onRemoveGameClick(game) }
+        Text(
+            text = "My Library",
+            color = Color.White,
+            fontSize = 24.sp,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Text(
+            text = "${uiState.gamesInLibrary.size} Games",
+            color = Color(0xFF9E9E9E),
+            fontSize = 13.sp,
+            lineHeight = 16.sp,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        Row (
+            modifier = Modifier
+                .fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            LibrarySearchBar(
+                query = uiState.searchQuery,
+                onQueryChange = { viewModel.onLibrarySearch(it) },
+                onFilterClick = { /* We will hook up filters later */ },
+                modifier = Modifier.weight(1f)
             )
+
+            IconButton(onClick = {isGridView = true}) {
+                Icon (
+                    painter = painterResource(id = R.drawable.ic_grid_view),
+                    contentDescription = stringResource(R.string.grid_view),
+                    tint = if (isGridView) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(30.dp)
+                )
+            }
+
+            IconButton(onClick = {isGridView = false}) {
+                Icon (
+                    painter = painterResource(id = R.drawable.ic_list_view),
+                    contentDescription = stringResource(R.string.list_view),
+                    tint = if (isGridView) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(35.dp)
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(25.dp))
+
+        //Reference: GenAI see prompt (09)
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            items(LibraryFilters) { filter ->
+                val isSelected = selectedFilter == filter
+                Surface(
+                    shape = CircleShape,
+                    color = if (isSelected) Color(0xFF6348F8) else Color(0xFF1C1C22),
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .clickable {
+                            selectedFilter = filter
+                            viewModel.onStatusChipSelected(selectedFilter)
+                        }
+                ) {
+                    Text(
+                        text = filter,
+                        color = if (isSelected) Color.White else Color(0xFFB0B0B8),
+                        fontSize = 14.sp,
+                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                        modifier = Modifier.padding(horizontal = 18.dp, vertical = 9.dp)
+                    )
+                }
+            }
+        }
+
+        LazyVerticalGrid(
+            columns = GridCells.Adaptive(minSize = 150.dp),
+            contentPadding = PaddingValues(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(15.dp),
+            modifier = Modifier.fillMaxSize()
+        ) {
+            items(uiState.displayedGames, key = { it.id }) { game ->
+                GameCard(
+                    game = game,
+                    modifier = Modifier.fillMaxWidth(),
+                    isInLibrary = true,
+                    onRemoveClick = { game -> viewModel.onRemoveGameClick(game) }
+                )
+            }
         }
     }
+}
+
+@Composable
+fun LibrarySearchBar (
+    query: String,
+    onQueryChange: (String) -> Unit,
+    onFilterClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    TextField(
+        value = query,
+        onValueChange = onQueryChange,
+        singleLine = true,
+        placeholder = {
+            Text(
+                text = stringResource(com.example.gamevault.R.string.search_games),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 15.sp
+            )
+        },
+        leadingIcon = {
+            IconButton(onClick = onFilterClick) {
+                Icon (
+                    painter = painterResource(id = com.example.gamevault.R.drawable.ic_filter),
+                    contentDescription = stringResource(com.example.gamevault.R.string.filter_games),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        },
+        trailingIcon = {
+            Icon(
+                painter = painterResource(id = com.example.gamevault.R.drawable.ic_search),
+                contentDescription = stringResource(R.string.search),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        },
+        shape = CircleShape,
+        colors = TextFieldDefaults.colors(
+            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            focusedIndicatorColor = Color.Transparent,
+            unfocusedIndicatorColor = Color.Transparent,
+            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+            unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+            cursorColor = MaterialTheme.colorScheme.primary
+        ),
+        modifier = modifier
+            .fillMaxWidth()
+            .height(54.dp)
+    )
 }
