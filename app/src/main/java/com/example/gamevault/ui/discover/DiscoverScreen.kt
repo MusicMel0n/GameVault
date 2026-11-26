@@ -269,11 +269,3 @@ fun GameCarousel(
         }
     }
 }
-
-@Preview(showBackground = true)
-@Composable
-fun DiscoverScreenPreview() {
-    GameVaultTheme(darkTheme = true, dynamicColor = false) {
-        DiscoverScreen()
-    }
-}

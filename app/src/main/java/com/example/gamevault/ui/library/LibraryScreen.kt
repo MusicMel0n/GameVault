@@ -5,40 +5,54 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import coil.compose.AsyncImage
 import com.example.gamevault.R
 import com.example.gamevault.data.local.AppDatabase
 import com.example.gamevault.data.remote.IgdbClient
 import com.example.gamevault.data.repostiory.GameRepository
 import com.example.gamevault.ui.components.GameCard
 import com.example.gamevault.ui.discover.DiscoverSearchBar
+import com.example.gamevault.ui.theme.StarGold
 
 private val LibraryFilters = listOf("All", "Playing", "Backlog", "Completed")
 
@@ -96,7 +110,7 @@ fun LibraryScreen(
 
         Spacer(modifier = Modifier.height(14.dp))
 
-        Row (
+        Row(
             modifier = Modifier
                 .fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
@@ -108,8 +122,8 @@ fun LibraryScreen(
                 modifier = Modifier.weight(1f)
             )
 
-            IconButton(onClick = {isGridView = true}) {
-                Icon (
+            IconButton(onClick = { isGridView = true }) {
+                Icon(
                     painter = painterResource(id = R.drawable.ic_grid_view),
                     contentDescription = stringResource(R.string.grid_view),
                     tint = if (isGridView) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -117,8 +131,8 @@ fun LibraryScreen(
                 )
             }
 
-            IconButton(onClick = {isGridView = false}) {
-                Icon (
+            IconButton(onClick = { isGridView = false }) {
+                Icon(
                     painter = painterResource(id = R.drawable.ic_list_view),
                     contentDescription = stringResource(R.string.list_view),
                     tint = if (isGridView) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
@@ -158,27 +172,138 @@ fun LibraryScreen(
             }
         }
 
-        LazyVerticalGrid(
-            columns = GridCells.Adaptive(minSize = 150.dp),
-            contentPadding = PaddingValues(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(15.dp),
-            modifier = Modifier.fillMaxSize()
-        ) {
-            items(uiState.displayedGames, key = { it.id }) { game ->
-                GameCard(
-                    game = game,
-                    modifier = Modifier.fillMaxWidth(),
-                    isInLibrary = true,
-                    onRemoveClick = { game -> viewModel.onRemoveGameClick(game) }
-                )
+        if (isGridView) {
+            LazyVerticalGrid(
+                columns = GridCells.Adaptive(minSize = 150.dp),
+                contentPadding = PaddingValues(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(15.dp),
+                modifier = Modifier.fillMaxSize()
+            ) {
+                items(uiState.displayedGames, key = { it.id }) { game ->
+                    GameCard(
+                        game = game,
+                        modifier = Modifier.fillMaxWidth(),
+                        isInLibrary = true,
+                        onRemoveClick = { game -> viewModel.onRemoveGameClick(game) }
+                    )
+                }
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                items(uiState.displayedGames, key = { it.id }) { game ->
+                    //Reference: GenAI see prompt (11)
+
+                    //Keeps track of the cards position
+                    val dismissState = rememberSwipeToDismissBoxState(
+                        // Only change state when the card has been swiped 40% of its width to the left
+                        positionalThreshold = { totalDistance -> totalDistance * 0.4f }
+                    )
+
+                    SwipeToDismissBox(
+                        state = dismissState,
+                        enableDismissFromStartToEnd = false,
+                        enableDismissFromEndToStart = true,
+                        //When the card is swiped from the end to the start we remove game
+                        onDismiss = { direction ->
+                            if (direction == SwipeToDismissBoxValue.EndToStart) {
+                                viewModel.onRemoveGameClick(game)
+                            }
+                        },
+                        backgroundContent = {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(MaterialTheme.colorScheme.errorContainer)
+                                    .padding(horizontal = 20.dp),
+                                contentAlignment = Alignment.CenterEnd
+                            ) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_delete),
+                                    contentDescription = "Remove game",
+                                    tint = MaterialTheme.colorScheme.onErrorContainer
+                                )
+                            }
+                        }
+                    ) {
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(100.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(10.dp)
+                            ) {
+                                Column(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .fillMaxHeight()
+                                ) {
+                                    Text(
+                                        text = game.title,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+
+                                    Spacer(Modifier.weight(1f))
+
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Icon(
+                                            painter = painterResource(id = R.drawable.ic_star_outline),
+                                            contentDescription = stringResource(R.string.star),
+                                            tint = StarGold,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+
+                                        val ratingAnnotatedString = buildAnnotatedString {
+                                            withStyle(SpanStyle(fontSize = 15.sp)) {
+                                                append(" ${game.rating}")
+                                            }
+                                            withStyle(SpanStyle(fontSize = 12.sp)) {
+                                                append(" ")
+                                                append("${game.userRating}")
+                                                append(" (Yours)")
+                                            }
+                                        }
+
+                                        Text(
+                                            text = ratingAnnotatedString,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            fontSize = 15.sp,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                }
+
+                                Spacer(modifier = Modifier.width(10.dp))
+
+                                AsyncImage(
+                                    model = game.coverUrl,
+                                    contentDescription = game.title,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier
+                                        .size(width = 60.dp, height = 80.dp)
+                                        .clip(RoundedCornerShape(8.dp))
+                                )
+                            }
+                        }
+                    }
+                }
             }
         }
     }
 }
 
 @Composable
-fun LibrarySearchBar (
+fun LibrarySearchBar(
     query: String,
     onQueryChange: (String) -> Unit,
     onFilterClick: () -> Unit,
@@ -197,7 +322,7 @@ fun LibrarySearchBar (
         },
         leadingIcon = {
             IconButton(onClick = onFilterClick) {
-                Icon (
+                Icon(
                     painter = painterResource(id = com.example.gamevault.R.drawable.ic_filter),
                     contentDescription = stringResource(com.example.gamevault.R.string.filter_games),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
