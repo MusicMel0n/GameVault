@@ -148,6 +148,7 @@ class GameRepository (
         val fiveStarRating = String.format(Locale.US, "%.1f", rawScore / 20.0).toDouble()
 
         return GameDetailsUiModel(
+            id = id,
             title = name.orEmpty(),
             rating = fiveStarRating,
             status = null,
@@ -176,4 +177,13 @@ class GameRepository (
     fun getGameFromLibrary(igdbId: Int): Flow<GameEntity?> {
         return gameDao.getGameById(igdbId)
     }
+
+    suspend fun updateGameStatus(gameId: Int, status: String) {
+        gameDao.updateGameStatus(gameId, status)
+    }
+
+    suspend fun updateUserRating(gameId: Int, rating: Double) {
+        gameDao.updateUserRating(gameId, rating)
+    }
+
 }

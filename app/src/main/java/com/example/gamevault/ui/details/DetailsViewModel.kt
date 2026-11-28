@@ -12,13 +12,15 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.coroutines.cancellation.CancellationException
 
 
 data class DetailsUiState(
     val gameDetails: GameDetailsUiModel? = null,
     val isLoadingDetails: Boolean = true,
     val detailsError: String? = null,
-    val isInLibrary: Boolean = false
+    val isInLibrary: Boolean = false,
+    val userMessage: String? = null
 )
 class DetailsViewModel(
     private val repository: GameRepository
@@ -71,5 +73,49 @@ class DetailsViewModel(
                 }
             }
         }
+    }
+
+    fun onStatusSelected(gameId: Int, newStatus: String) {
+        viewModelScope.launch {
+            repository.updateGameStatus(gameId, newStatus)
+        }
+    }
+
+    fun onRatingSelected(igdbId: Int, rating: Double) {
+        viewModelScope.launch {
+            repository.updateUserRating(igdbId, rating)
+        }
+    }
+
+    fun onAddGameClick(game: GameUiModel) {
+        viewModelScope.launch {
+            try {
+                repository.addGameToLibrary(game)
+                _uiState.update { it.copy(userMessage = "${game.title} added to library") }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _uiState.update { it.copy(userMessage = e.message ?: "Failed to add ${game.title}") }
+            }
+        }
+    }
+
+    fun onRemoveGameClick(game: GameUiModel) {
+        viewModelScope.launch {
+            try {
+                repository.removeGameFromLibrary(game.id)
+                _uiState.update { it.copy(userMessage = "${game.title} removed from library") }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(userMessage = e.message ?: "Failed to remove ${game.title}")
+                }
+            }
+        }
+    }
+
+    fun onMessageShown() {
+        _uiState.update { it.copy(userMessage = null) }
     }
 }

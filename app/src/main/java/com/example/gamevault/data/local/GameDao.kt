@@ -24,4 +24,10 @@ interface GameDao {
 
     @Query("SELECT * FROM games WHERE igdbID = :igdbId")
     fun getGameById(igdbId: Int): Flow<GameEntity?>
+
+    @Query("UPDATE games SET status = :status WHERE igdbID = :gameId")
+    suspend fun updateGameStatus(gameId: Int, status: String)
+
+    @Query("UPDATE games SET rating = :rating WHERE igdbId = :igdbId")
+    suspend fun updateUserRating(igdbId: Int, rating: Double)
 }
