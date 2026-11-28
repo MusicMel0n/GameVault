@@ -2,13 +2,38 @@
 <resources>
     <string name="app_name">GameVault</string>
     <string name="trending_games">Juegos en tendencia</string>
-    <string name="top_rated">Mejor valorado</string>
+    <string name="top_rated">Mejor valorados</string>
     <string name="search_games">Buscar juegos...</string>
     <string name="filter_games">Filtrar juegos</string>
     <string name="search">Buscar</string>
     <string name="add_to_library">Añadir a la biblioteca</string>
     <string name="star">Estrella</string>
     <string name="discover">Descubrir</string>
-    <string name="library">el catálogo</string>
+    <string name="library">Biblioteca</string>
     <string name="stats">Estadísticas</string>
+    <string name="remove_from_library">Eliminar de la biblioteca</string>
+    <string name="grid_view">Vista de cuadrícula</string>
+    <string name="list_view">Vista de lista</string>
+
+    <string name="my_library">Mi biblioteca</string>
+    <string name="games_count">%1$d juegos</string>
+    <string name="filter_all">Todos</string>
+    <string name="filter_playing">Jugando</string>
+    <string name="filter_backlog">Pendientes</string>
+    <string name="filter_completed">Completados</string>
+    <string name="remove_game">Eliminar juego</string>
+    <string name="yours">(Tuya)</string>
+    <string name="release_year">Año de lanzamiento: %1$s</string>
+    <string name="developer">Desarrollador: %1$s</string>
+    <string name="about">Acerca de</string>
+    <string name="no_description_available">No hay descripción disponible.</string>
+    <string name="add_to_library_btn">Añadir a la biblioteca</string>
+    <string name="remove_from_library_btn">Eliminar de la biblioteca</string>
+    <string name="no_game_details_found">No se encontraron detalles del juego</string>
+    <string name="back">Atrás</string>
+    <string name="your_rating">TU VALORACIÓN</string>
+    <string name="rate_stars">Valorar con %1$d estrellas</string>
+    <string name="banner_content_description">Banner de %1$s</string>
+    <string name="error_prefix">Error: %1$s</string>
+    <string name="no_games_found">No se encontraron juegos para \"%1$s\"</string>
 </resources>

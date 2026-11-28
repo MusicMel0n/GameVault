@@ -13,4 +13,26 @@
     <string name="remove_from_library">Remove from library</string>
     <string name="grid_view">Grid View</string>
     <string name="list_view">List View</string>
+
+    <string name="my_library">My Library</string>
+    <string name="games_count">%1$d Games</string>
+    <string name="filter_all">All</string>
+    <string name="filter_playing">Playing</string>
+    <string name="filter_backlog">Backlog</string>
+    <string name="filter_completed">Completed</string>
+    <string name="remove_game">Remove game</string>
+    <string name="yours">(Yours)</string>
+    <string name="release_year">Release Year: %1$s</string>
+    <string name="developer">Developer: %1$s</string>
+    <string name="about">About</string>
+    <string name="no_description_available">No description available.</string>
+    <string name="add_to_library_btn">Add to Library</string>
+    <string name="remove_from_library_btn">Remove from Library</string>
+    <string name="no_game_details_found">No game details found</string>
+    <string name="back">Back</string>
+    <string name="your_rating">YOUR RATING</string>
+    <string name="rate_stars">Rate %1$d stars</string>
+    <string name="banner_content_description">%1$s banner</string>
+    <string name="error_prefix">Error: %1$s</string>
+    <string name="no_games_found">No games found for \"%1$s\"</string>
 </resources>

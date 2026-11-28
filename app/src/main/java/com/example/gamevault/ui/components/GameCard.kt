@@ -92,6 +92,7 @@ fun GameCard (
                     modifier = Modifier.size(18.dp)
                 )
 
+                val yoursText = stringResource(R.string.yours)
                 val ratingAnnotatedString = buildAnnotatedString {
                     withStyle(SpanStyle(fontSize = 15.sp)) {
                         append("${game.rating}")
@@ -100,7 +101,8 @@ fun GameCard (
                         withStyle(SpanStyle(fontSize = 12.sp)) {
                             append(" ")
                             append("${game.userRating}")
-                            append("(Yours)")
+                            append(" ")
+                            append(yoursText)
                         }
                     }
                 }

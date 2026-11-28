@@ -57,6 +57,14 @@ import com.example.gamevault.ui.theme.StarGold
 
 private val LibraryFilters = listOf("All", "Playing", "Backlog", "Completed")
 
+private fun getFilterLabelRes(filter: String): Int = when (filter) {
+    "All" -> R.string.filter_all
+    "Playing" -> R.string.filter_playing
+    "Backlog" -> R.string.filter_backlog
+    "Completed" -> R.string.filter_completed
+    else -> R.string.filter_all
+}
+
 @Composable
 fun LibraryScreen(
     modifier: Modifier = Modifier,
@@ -98,7 +106,7 @@ fun LibraryScreen(
             .padding(16.dp)
     ) {
         Text(
-            text = "My Library",
+            text = stringResource(R.string.my_library),
             color = Color.White,
             fontSize = 24.sp,
             fontWeight = FontWeight.Bold,
@@ -107,7 +115,7 @@ fun LibraryScreen(
         )
 
         Text(
-            text = "${uiState.gamesInLibrary.size} Games",
+            text = stringResource(R.string.games_count, uiState.gamesInLibrary.size),
             color = Color(0xFF9E9E9E),
             fontSize = 13.sp,
             lineHeight = 16.sp,
@@ -169,7 +177,7 @@ fun LibraryScreen(
                         }
                 ) {
                     Text(
-                        text = filter,
+                        text = stringResource(getFilterLabelRes(filter)),
                         color = if (isSelected) Color.White else Color(0xFFB0B0B8),
                         fontSize = 14.sp,
                         fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
@@ -233,7 +241,7 @@ fun LibraryScreen(
                             ) {
                                 Icon(
                                     painter = painterResource(R.drawable.ic_delete),
-                                    contentDescription = "Remove game",
+                                    contentDescription = stringResource(R.string.remove_game),
                                     tint = MaterialTheme.colorScheme.onErrorContainer
                                 )
                             }
@@ -271,6 +279,7 @@ fun LibraryScreen(
                                             modifier = Modifier.size(18.dp)
                                         )
 
+                                        val yoursText = stringResource(R.string.yours)
                                         val ratingAnnotatedString = buildAnnotatedString {
                                             withStyle(SpanStyle(fontSize = 15.sp)) {
                                                 append(" ${game.rating}")
@@ -278,7 +287,8 @@ fun LibraryScreen(
                                             withStyle(SpanStyle(fontSize = 12.sp)) {
                                                 append(" ")
                                                 append("${game.userRating}")
-                                                append(" (Yours)")
+                                                append(" ")
+                                                append(yoursText)
                                             }
                                         }
 

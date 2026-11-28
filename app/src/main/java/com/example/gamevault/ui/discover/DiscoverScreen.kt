@@ -89,14 +89,14 @@ fun DiscoverScreen(
                 }
                 uiState.searchError != null -> {
                     Text(
-                        text = "Error: ${uiState.searchError}",
+                        text = stringResource(R.string.error_prefix, uiState.searchError ?: ""),
                         color = MaterialTheme.colorScheme.error,
                         modifier = Modifier.padding(horizontal = 16.dp)
                     )
                 }
                 uiState.searchResults.isEmpty() -> {
                     Text(
-                        text = "No games found for \"${uiState.searchQuery}\"",
+                        text = stringResource(R.string.no_games_found, uiState.searchQuery),
                         modifier = Modifier.padding(horizontal = 16.dp)
                     )
                 }
@@ -135,7 +135,7 @@ fun DiscoverScreen(
                 }
                 uiState.trendingError != null -> {
                     Text(
-                        text = "Error: ${uiState.trendingError}",
+                        text = stringResource(R.string.error_prefix, uiState.trendingError ?: ""),
                         color = MaterialTheme.colorScheme.error,
                         modifier = Modifier.padding(horizontal = 16.dp)
                     )
@@ -167,7 +167,7 @@ fun DiscoverScreen(
                 }
                 uiState.topRatedError != null -> {
                     Text(
-                        text = "Error: ${uiState.topRatedError}",
+                        text = stringResource(R.string.error_prefix, uiState.topRatedError ?: ""),
                         color = MaterialTheme.colorScheme.error,
                         modifier = Modifier.padding(horizontal = 16.dp)
                     )

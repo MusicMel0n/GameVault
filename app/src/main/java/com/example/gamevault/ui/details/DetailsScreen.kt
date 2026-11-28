@@ -52,6 +52,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -68,6 +69,14 @@ import com.example.gamevault.ui.model.GameUiModel
 import java.nio.file.WatchEvent
 
 private val LibraryFilters = listOf("Playing", "Backlog", "Completed")
+
+private fun getFilterLabelRes(filter: String): Int = when (filter) {
+    "All" -> R.string.filter_all
+    "Playing" -> R.string.filter_playing
+    "Backlog" -> R.string.filter_backlog
+    "Completed" -> R.string.filter_completed
+    else -> R.string.filter_all
+}
 @Composable
 fun DetailsScreen(
     modifier: Modifier = Modifier,
@@ -141,7 +150,7 @@ fun DetailsScreen(
 
                 uiState.detailsError != null -> {
                     Text(
-                        text = "Error: ${uiState.detailsError}",
+                        text = stringResource(R.string.error_prefix, uiState.detailsError!!),
                         color = MaterialTheme.colorScheme.error,
                         modifier = Modifier.padding(16.dp)
                     )
@@ -157,7 +166,7 @@ fun DetailsScreen(
                     ) {
                         AsyncImage(
                             model = gameDetails.bannerUrl,
-                            contentDescription = "${gameDetails.title} banner",
+                            contentDescription = stringResource(R.string.banner_content_description, gameDetails.title),
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize()
                         )
@@ -205,12 +214,12 @@ fun DetailsScreen(
                                 color = Color.White
                             )
                             Text(
-                                text = "Release Year: ${gameDetails.releaseYear}",
+                                text = stringResource(R.string.release_year, gameDetails.releaseYear),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = Color.LightGray
                             )
                             Text(
-                                text = "Developer: ${gameDetails.developer}",
+                                text = stringResource(R.string.developer, gameDetails.developer),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = Color.LightGray
                             )
@@ -249,7 +258,7 @@ fun DetailsScreen(
                                         }
                                 ) {
                                     Text(
-                                        text = filter,
+                                        text = stringResource(getFilterLabelRes(filter)),
                                         color = if (isSelected) Color.White else Color(0xFFB0B0B8),
                                         fontSize = 14.sp,
                                         fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
@@ -276,7 +285,7 @@ fun DetailsScreen(
                             .padding(horizontal = 16.dp, vertical = 12.dp)
                     ) {
                         Text(
-                            text = "About",
+                            text = stringResource(R.string.about),
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                             color = Color.White,
@@ -287,7 +296,7 @@ fun DetailsScreen(
                         Spacer(modifier = Modifier.height(12.dp))
 
                         Text(
-                            text = gameDetails.description.orEmpty().ifBlank { "No description available." },
+                            text = gameDetails.description.orEmpty().ifBlank { stringResource(R.string.no_description_available) },
                             style = MaterialTheme.typography.bodyMedium.copy(
                                 lineHeight = 22.sp
                             ),
@@ -312,14 +321,14 @@ fun DetailsScreen(
                             )
                         ) {
                             Text(
-                                text = if (uiState.isInLibrary) "Remove from Library" else "Add to Library",
+                                text = if (uiState.isInLibrary) stringResource(R.string.remove_from_library_btn) else stringResource(R.string.add_to_library_btn),
                             )
                         }
                     }
                 }
                 else -> {
                     Text(
-                        text = "No game details found",
+                        text = stringResource(R.string.no_game_details_found),
                         modifier = Modifier.padding(16.dp)
                     )
                 }
@@ -334,7 +343,7 @@ fun DetailsScreen(
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_arrow_back),
-                contentDescription = "Back",
+                contentDescription = stringResource(R.string.back),
                 tint = Color.White
             )
         }
@@ -359,7 +368,7 @@ fun UserRatingCard(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = "YOUR RATING",
+                text = stringResource(R.string.your_rating),
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 1.2.sp,
@@ -377,7 +386,7 @@ fun UserRatingCard(
                     val isFilled = rating >= starValue
                     Icon(
                         imageVector = if (isFilled) Icons.Rounded.Star else Icons.Rounded.StarOutline,
-                        contentDescription = "Rate $starIndex stars",
+                        contentDescription = stringResource(R.string.rate_stars, starIndex),
                         tint = if (isFilled) Color(0xFFFFC107) else Color(0xFF4A4A55),
                         modifier = Modifier
                             .size(34.dp)
