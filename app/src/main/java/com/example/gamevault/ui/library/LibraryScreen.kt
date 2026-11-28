@@ -86,6 +86,11 @@ fun LibraryScreen(
         }
     }
 
+    // Ensures all games displayed when u leave and go back to library screen
+    LaunchedEffect(Unit) {
+        viewModel.onStatusChipSelected(selectedFilter)
+    }
+
     Column(
         modifier = modifier
             .fillMaxSize()

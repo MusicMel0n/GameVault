@@ -114,7 +114,8 @@ fun DiscoverScreen(
                                 modifier = Modifier.fillMaxWidth(),
                                 isInLibrary = game.id in uiState.savedGameIds,
                                 onAddClick = { game -> viewModel.onAddGameClick(game) },
-                                onRemoveClick = { game -> viewModel.onRemoveGameClick(game) }
+                                onRemoveClick = { game -> viewModel.onRemoveGameClick(game) },
+                                onGameClick = onGameClick
                             )
                         }
                     }
