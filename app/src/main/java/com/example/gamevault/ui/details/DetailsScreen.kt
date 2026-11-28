@@ -211,27 +211,27 @@ fun DetailsScreen(
                             Text(
                                 text = gameDetails.title,
                                 style = MaterialTheme.typography.headlineSmall,
-                                color = Color.White
+                                color = MaterialTheme.colorScheme.onBackground
                             )
                             Text(
                                 text = stringResource(R.string.release_year, gameDetails.releaseYear),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Color.LightGray
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
                                 text = stringResource(R.string.developer, gameDetails.developer),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Color.LightGray
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
                                 text = gameDetails.genres.joinToString(" • "),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Color.LightGray
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
                                 text = "★ ${gameDetails.rating}",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Color.LightGray
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -248,7 +248,7 @@ fun DetailsScreen(
                                 val isSelected = selectedFilter == filter
                                 Surface(
                                     shape = CircleShape,
-                                    color = if (isSelected) Color(0xFF6348F8) else Color(0xFF1C1C22),
+                                    color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainer,
                                     modifier = Modifier
                                         .weight(1f)
                                         .clip(CircleShape)
@@ -259,7 +259,7 @@ fun DetailsScreen(
                                 ) {
                                     Text(
                                         text = stringResource(getFilterLabelRes(filter)),
-                                        color = if (isSelected) Color.White else Color(0xFFB0B0B8),
+                                        color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                                         fontSize = 14.sp,
                                         fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
                                         textAlign = TextAlign.Center,
@@ -288,7 +288,7 @@ fun DetailsScreen(
                             text = stringResource(R.string.about),
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
-                            color = Color.White,
+                            color = MaterialTheme.colorScheme.onBackground,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -300,7 +300,7 @@ fun DetailsScreen(
                             style = MaterialTheme.typography.bodyMedium.copy(
                                 lineHeight = 22.sp
                             ),
-                            color = Color.LightGray
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
 
@@ -316,8 +316,8 @@ fun DetailsScreen(
                                 .width(210.dp)
                                 .height(48.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = if (uiState.isInLibrary) Color(0xFFE53935) else Color(0xFF6348F8),
-                                contentColor = Color.White
+                                containerColor = if (uiState.isInLibrary) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primary,
+                                contentColor = if (uiState.isInLibrary) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onPrimary
                             )
                         ) {
                             Text(
@@ -344,7 +344,7 @@ fun DetailsScreen(
             Icon(
                 painter = painterResource(R.drawable.ic_arrow_back),
                 contentDescription = stringResource(R.string.back),
-                tint = Color.White
+                tint = MaterialTheme.colorScheme.onBackground
             )
         }
     }
@@ -358,7 +358,7 @@ fun UserRatingCard(
 ) {
     Surface(
         shape = RoundedCornerShape(14.dp),
-        color = Color(0xFF1C1C22),
+        color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp)
@@ -372,7 +372,7 @@ fun UserRatingCard(
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 1.2.sp,
-                color = Color(0xFFB0B0B8)
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -387,7 +387,7 @@ fun UserRatingCard(
                     Icon(
                         imageVector = if (isFilled) Icons.Rounded.Star else Icons.Rounded.StarOutline,
                         contentDescription = stringResource(R.string.rate_stars, starIndex),
-                        tint = if (isFilled) Color(0xFFFFC107) else Color(0xFF4A4A55),
+                        tint = if (isFilled) com.example.gamevault.ui.theme.StarGold else MaterialTheme.colorScheme.outline,
                         modifier = Modifier
                             .size(34.dp)
                             .clip(CircleShape)

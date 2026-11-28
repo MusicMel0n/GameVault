@@ -14,7 +14,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
-import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -51,7 +50,7 @@ import com.example.gamevault.data.local.AppDatabase
 import com.example.gamevault.data.remote.IgdbClient
 import com.example.gamevault.data.repostiory.GameRepository
 import com.example.gamevault.ui.components.GameCard
-import com.example.gamevault.ui.discover.DiscoverSearchBar
+import com.example.gamevault.ui.components.GameSearchBar
 import com.example.gamevault.ui.model.GameUiModel
 import com.example.gamevault.ui.theme.StarGold
 
@@ -107,8 +106,8 @@ fun LibraryScreen(
     ) {
         Text(
             text = stringResource(R.string.my_library),
-            color = Color.White,
-            fontSize = 24.sp,
+            color = MaterialTheme.colorScheme.onBackground,
+            style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth()
@@ -116,9 +115,8 @@ fun LibraryScreen(
 
         Text(
             text = stringResource(R.string.games_count, uiState.gamesInLibrary.size),
-            color = Color(0xFF9E9E9E),
-            fontSize = 13.sp,
-            lineHeight = 16.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodySmall,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth()
         )
@@ -130,7 +128,7 @@ fun LibraryScreen(
                 .fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            LibrarySearchBar(
+            GameSearchBar(
                 query = uiState.searchQuery,
                 onQueryChange = { viewModel.onLibrarySearch(it) },
                 onFilterClick = { /* We will hook up filters later */ },
@@ -168,7 +166,7 @@ fun LibraryScreen(
                 val isSelected = selectedFilter == filter
                 Surface(
                     shape = CircleShape,
-                    color = if (isSelected) Color(0xFF6348F8) else Color(0xFF1C1C22),
+                    color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainer,
                     modifier = Modifier
                         .clip(CircleShape)
                         .clickable {
@@ -178,7 +176,7 @@ fun LibraryScreen(
                 ) {
                     Text(
                         text = stringResource(getFilterLabelRes(filter)),
-                        color = if (isSelected) Color.White else Color(0xFFB0B0B8),
+                        color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 14.sp,
                         fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
                         modifier = Modifier.padding(horizontal = 18.dp, vertical = 9.dp)
@@ -321,52 +319,3 @@ fun LibraryScreen(
     }
 }
 
-@Composable
-fun LibrarySearchBar(
-    query: String,
-    onQueryChange: (String) -> Unit,
-    onFilterClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    TextField(
-        value = query,
-        onValueChange = onQueryChange,
-        singleLine = true,
-        placeholder = {
-            Text(
-                text = stringResource(com.example.gamevault.R.string.search_games),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = 15.sp
-            )
-        },
-        leadingIcon = {
-            IconButton(onClick = onFilterClick) {
-                Icon(
-                    painter = painterResource(id = com.example.gamevault.R.drawable.ic_filter),
-                    contentDescription = stringResource(com.example.gamevault.R.string.filter_games),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        },
-        trailingIcon = {
-            Icon(
-                painter = painterResource(id = com.example.gamevault.R.drawable.ic_search),
-                contentDescription = stringResource(R.string.search),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        },
-        shape = CircleShape,
-        colors = TextFieldDefaults.colors(
-            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            focusedIndicatorColor = Color.Transparent,
-            unfocusedIndicatorColor = Color.Transparent,
-            focusedTextColor = MaterialTheme.colorScheme.onSurface,
-            unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-            cursorColor = MaterialTheme.colorScheme.primary
-        ),
-        modifier = modifier
-            .fillMaxWidth()
-            .height(54.dp)
-    )
-}

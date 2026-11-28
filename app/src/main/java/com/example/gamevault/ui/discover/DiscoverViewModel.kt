@@ -1,8 +1,8 @@
 package com.example.gamevault.ui.discover
 
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.gamevault.data.repostiory.GameRepository
+import com.example.gamevault.ui.common.BaseLibraryViewModel
 import com.example.gamevault.ui.model.GameUiModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -35,8 +35,8 @@ data class DiscoverUiState(
 )
 
 class DiscoverViewModel(
-    private val repository: GameRepository
-) : ViewModel() {
+    repository: GameRepository
+) : BaseLibraryViewModel(repository) {
 
     private val _uiState = MutableStateFlow(DiscoverUiState())
     val uiState: StateFlow<DiscoverUiState> = _uiState.asStateFlow()
@@ -133,31 +133,19 @@ class DiscoverViewModel(
     }
 
     fun onAddGameClick(game: GameUiModel) {
-        viewModelScope.launch {
-            try {
-                repository.addGameToLibrary(game)
-                _uiState.update { it.copy(userMessage = "${game.title} added to library") }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                _uiState.update { it.copy(userMessage = e.message ?: "Failed to add ${game.title}") }
-            }
-        }
+        addGameToLibrary(
+            game = game,
+            onSuccess = { msg -> _uiState.update { it.copy(userMessage = msg) } },
+            onError = { msg -> _uiState.update { it.copy(userMessage = msg) } }
+        )
     }
 
     fun onRemoveGameClick(game: GameUiModel) {
-        viewModelScope.launch {
-            try {
-                repository.removeGameFromLibrary(game.id)
-                _uiState.update { it.copy(userMessage = "${game.title} removed from library") }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                _uiState.update {
-                    it.copy(userMessage = e.message ?: "Failed to remove ${game.title}")
-                }
-            }
-        }
+        removeGameFromLibrary(
+            game = game,
+            onSuccess = { msg -> _uiState.update { it.copy(userMessage = msg) } },
+            onError = { msg -> _uiState.update { it.copy(userMessage = msg) } }
+        )
     }
 
     fun onMessageShown() {

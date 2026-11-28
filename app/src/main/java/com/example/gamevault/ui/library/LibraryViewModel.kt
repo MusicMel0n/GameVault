@@ -1,6 +1,5 @@
 package com.example.gamevault.ui.library
 
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.gamevault.data.local.GameEntity
 import com.example.gamevault.data.repostiory.GameRepository
@@ -16,6 +15,8 @@ import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
 import android.util.Log
 
+import com.example.gamevault.ui.common.BaseLibraryViewModel
+
 data class LibraryUiState(
     val searchQuery: String = "",
     val gamesInLibrary: List<GameUiModel> = emptyList(),
@@ -25,8 +26,8 @@ data class LibraryUiState(
 )
 
 class LibraryViewModel(
-    private val repository: GameRepository
-) : ViewModel() {
+    repository: GameRepository
+) : BaseLibraryViewModel(repository) {
     private val _uiState = MutableStateFlow(LibraryUiState())
     val uiState: StateFlow<LibraryUiState> = _uiState.asStateFlow()
 
@@ -45,18 +46,11 @@ class LibraryViewModel(
     }
 
     fun onRemoveGameClick(game: GameUiModel) {
-        viewModelScope.launch {
-            try {
-                repository.removeGameFromLibrary(game.id)
-                _uiState.update { it.copy(userMessage = "${game.title} removed from library") }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                _uiState.update {
-                    it.copy(userMessage = e.message ?: "Failed to remove ${game.title}")
-                }
-            }
-        }
+        removeGameFromLibrary(
+            game = game,
+            onSuccess = { msg -> _uiState.update { it.copy(userMessage = msg) } },
+            onError = { msg -> _uiState.update { it.copy(userMessage = msg) } }
+        )
     }
 
     fun onMessageShown() {

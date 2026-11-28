@@ -8,7 +8,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -29,6 +28,7 @@ import com.example.gamevault.data.local.GameDao
 import com.example.gamevault.data.remote.IgdbClient
 import com.example.gamevault.data.repostiory.GameRepository
 import com.example.gamevault.ui.components.GameCard
+import com.example.gamevault.ui.components.GameSearchBar
 import java.util.Collections.emptyList
 import androidx.compose.ui.platform.LocalContext
 import com.example.gamevault.ui.details.DetailsScreen
@@ -66,7 +66,7 @@ fun DiscoverScreen(
             .background(MaterialTheme.colorScheme.background)
             .padding(16.dp)
     ) {
-        DiscoverSearchBar(
+        GameSearchBar(
             query = uiState.searchQuery,
             onQueryChange = { viewModel.onSearch(it) },
             onFilterClick = { /* We will hook up filters later */ }
@@ -187,56 +187,7 @@ fun DiscoverScreen(
     }
 }
 
-//Reference: GenAI see prompt (02)
-@Composable
-fun DiscoverSearchBar (
-    query: String,
-    onQueryChange: (String) -> Unit,
-    onFilterClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    TextField(
-        value = query,
-        onValueChange = onQueryChange,
-        singleLine = true,
-        placeholder = {
-            Text(
-                text = stringResource(R.string.search_games),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = 15.sp
-            )
-        },
-        leadingIcon = {
-            IconButton(onClick = onFilterClick) {
-                Icon (
-                    painter = painterResource(id = R.drawable.ic_filter),
-                    contentDescription = stringResource(R.string.filter_games),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        },
-        trailingIcon = {
-            Icon(
-                painter = painterResource(id = R.drawable.ic_search),
-                contentDescription = stringResource(R.string.search),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        },
-        shape = CircleShape,
-        colors = TextFieldDefaults.colors(
-            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            focusedIndicatorColor = Color.Transparent,
-            unfocusedIndicatorColor = Color.Transparent,
-            focusedTextColor = MaterialTheme.colorScheme.onSurface,
-            unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-            cursorColor = MaterialTheme.colorScheme.primary
-        ),
-        modifier = modifier
-            .fillMaxWidth()
-            .height(54.dp)
-    )
-}
+
 
 //Reference: GenAI see prompt (03)
 @Composable
