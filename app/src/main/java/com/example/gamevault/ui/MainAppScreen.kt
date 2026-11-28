@@ -11,6 +11,7 @@ import com.example.gamevault.ui.discover.DiscoverScreen
 import com.example.gamevault.ui.library.LibraryScreen
 import com.example.gamevault.ui.model.GameUiModel
 import com.example.gamevault.ui.navigation.BottomNavItem
+import com.example.gamevault.ui.stats.StatsScreen
 
 //Reference: GenAI see prompt (04)
 @Composable
@@ -42,7 +43,7 @@ fun MainAppScreen() {
                     BottomNavItem.Library -> LibraryScreen(
                         onGameClick = { selectedGame = it }
                     )
-                    BottomNavItem.Stats -> { /* ProfileScreen() */ }
+                    BottomNavItem.Stats -> { StatsScreen() }
                 }
             }
         }

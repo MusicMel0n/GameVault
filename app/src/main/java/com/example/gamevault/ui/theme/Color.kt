@@ -218,7 +218,8 @@ val surfaceContainerHighDarkHighContrast = Color(0xFF3B3B41)
 val surfaceContainerHighestDarkHighContrast = Color(0xFF47464C)
 
 val StarGold = Color(0xFFFACC15)
-
+val CompletedGreen = Color(0xFF10B981)
+val BacklogGray = Color(0xFF7A7A86)
 
 
 
