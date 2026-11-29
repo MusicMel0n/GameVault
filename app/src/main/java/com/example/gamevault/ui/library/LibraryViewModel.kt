@@ -22,7 +22,8 @@ data class LibraryUiState(
     val gamesInLibrary: List<GameUiModel> = emptyList(),
     val displayedGames: List<GameUiModel> = emptyList(),
     val selectedFilter: String = "All",
-    val userMessage: String? = null
+    val userMessage: String? = null,
+    val randomBacklogGame: GameUiModel? = null
 )
 
 class LibraryViewModel(
@@ -102,4 +103,42 @@ class LibraryViewModel(
             matchesStatus && matchesQuery
         }
     }
+
+    fun pickRandomBacklogGame() {
+        val backlogGames = _uiState.value.gamesInLibrary.filter { it.status == "Backlog" }
+
+        if(backlogGames.isEmpty()) {
+            _uiState.update {
+                it.copy(
+                    randomBacklogGame = null,
+                    userMessage = "No games in your backlog to pick from"
+                )
+            }
+            return
+        }
+
+        val currentId = _uiState.value.randomBacklogGame?.id
+        val candidates = if (backlogGames.size > 1 && currentId != null) {
+            backlogGames.filterNot { it.id == currentId }
+        } else {
+            backlogGames
+        }
+
+        _uiState.update {
+            it.copy(
+                randomBacklogGame = candidates.random(),
+                userMessage = null
+            )
+        }
+
+    }
+
+    fun dismissRandomBacklogGame() {
+        _uiState.update {
+            it.copy(
+                randomBacklogGame = null
+            )
+        }
+    }
+
 }

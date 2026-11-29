@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import com.example.gamevault.ui.components.GameVaultBottomBar
 import com.example.gamevault.ui.details.DetailsScreen
@@ -17,7 +18,7 @@ import com.example.gamevault.ui.stats.StatsScreen
 @Composable
 fun MainAppScreen() {
     //Reference: GenAI see prompt (12)
-    var selectedTab by remember { mutableStateOf(BottomNavItem.Discover) }
+    var selectedTab by rememberSaveable { mutableStateOf(BottomNavItem.Discover) }
     var selectedGame by remember { mutableStateOf<GameUiModel?>(null) }
 
     if (selectedGame != null) {

@@ -1,6 +1,7 @@
 package com.example.gamevault.ui.library
 
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -13,6 +14,8 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -21,6 +24,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.rememberSwipeToDismissBoxState
@@ -52,6 +56,7 @@ import com.example.gamevault.data.repostiory.GameRepository
 import com.example.gamevault.ui.components.GameCard
 import com.example.gamevault.ui.components.GameSearchBar
 import com.example.gamevault.ui.model.GameUiModel
+import com.example.gamevault.ui.sensor.ShakeDetector
 import com.example.gamevault.ui.theme.StarGold
 
 private val LibraryFilters = listOf("All", "Playing", "Backlog", "Completed")
@@ -85,6 +90,28 @@ fun LibraryScreen(
 
     var isGridView by remember { mutableStateOf(true) }
     var selectedFilter by remember { mutableStateOf("All") }
+
+    ShakeDetector(
+        enabled = uiState.randomBacklogGame == null,
+        onShake = {
+            viewModel.pickRandomBacklogGame()
+        }
+    )
+
+    uiState.randomBacklogGame?.let { pickedGame ->
+        RandomBacklogDialog(
+            game = pickedGame,
+            onOpenDetails = { game ->
+                onGameClick(game)
+            },
+            onShakeAgain = {
+                viewModel.pickRandomBacklogGame()
+            },
+            onDismiss = {
+                viewModel.dismissRandomBacklogGame()
+            }
+        )
+    }
 
     LaunchedEffect(uiState.userMessage) {
         uiState.userMessage?.let { message ->
@@ -317,5 +344,55 @@ fun LibraryScreen(
             }
         }
     }
+}
+
+@Composable
+private fun RandomBacklogDialog(
+    game: GameUiModel,
+    onOpenDetails: (GameUiModel) -> Unit,
+    onShakeAgain: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        title = {
+            Text(
+                text = "Your Random Backlog Pick",
+                color = MaterialTheme.colorScheme.onSurface,
+                fontWeight = FontWeight.Bold
+            )
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    text = game.title,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    onDismiss()
+                    onOpenDetails(game)
+                }
+            ) {
+                Text("Open Details")
+            }
+        },
+        dismissButton = {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(onClick = onShakeAgain) {
+                    Text("Roll Again")
+                }
+                TextButton(onClick = onDismiss) {
+                    Text("Close")
+                }
+            }
+        }
+    )
 }
 
