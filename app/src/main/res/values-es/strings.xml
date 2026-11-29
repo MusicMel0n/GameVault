@@ -73,4 +73,5 @@
     <string name="failed_to_load_trending_games">Error al cargar los juegos en tendencia</string>
     <string name="failed_to_load_recommended_games">Error al cargar los juegos recomendados</string>
     <string name="no_games_in_your_backlog_to_pick_from">No hay juegos pendientes en tu lista para elegir</string>
+    <string name="clear_search">Borrar búsqueda</string>
 </resources>

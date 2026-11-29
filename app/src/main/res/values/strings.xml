@@ -71,4 +71,5 @@
     <string name="failed_to_load_trending_games">Failed to load trending games</string>
     <string name="failed_to_load_recommended_games">Failed to load recommended games</string>
     <string name="no_games_in_your_backlog_to_pick_from">No games in your backlog to pick from</string>
+    <string name="clear_search">Clear Search</string>
 </resources>

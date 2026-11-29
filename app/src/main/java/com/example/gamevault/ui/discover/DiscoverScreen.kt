@@ -7,6 +7,7 @@ import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
@@ -56,7 +57,6 @@ fun DiscoverScreen(
         }
     }
 ) {
-    val scrollState = rememberScrollState()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
@@ -72,7 +72,6 @@ fun DiscoverScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .padding(16.dp)
-            .verticalScroll(scrollState)
     ) {
         GameSearchBar(
             query = uiState.searchQuery,
@@ -113,7 +112,9 @@ fun DiscoverScreen(
                         contentPadding = PaddingValues(16.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
-                        modifier = Modifier.fillMaxSize()
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f)
                     ) {
                         items(uiState.searchResults, key = { it.id }) { game ->
                             GameCard(
@@ -129,100 +130,119 @@ fun DiscoverScreen(
                 }
             }
         } else {
-            when {
-                uiState.isLoadingTrending -> {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(200.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator()
-                    }
-                }
-                uiState.trendingError != null -> {
-                    Text(
-                        text = stringResource(R.string.error_prefix, uiState.trendingError ?: ""),
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.padding(horizontal = 16.dp)
-                    )
-                }
-                else -> {
-                    GameCarousel(
-                        sectionTitle = stringResource(R.string.trending_games),
-                        games = uiState.trendingGames,
-                        savedGameIds = uiState.savedGameIds,
-                        onAddClick = { game -> viewModel.onAddGameClick(game) },
-                        onGameClick = onGameClick,
-                        onRemoveClick = { game -> viewModel.onRemoveGameClick(game) }
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(40.dp))
-
-            when {
-                uiState.isLoadingTopRated -> {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(200.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator()
-                    }
-                }
-                uiState.topRatedError != null -> {
-                    Text(
-                        text = stringResource(R.string.error_prefix, uiState.topRatedError ?: ""),
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.padding(horizontal = 16.dp)
-                    )
-                }
-                else -> {
-                    GameCarousel(
-                        sectionTitle = stringResource(R.string.top_rated),
-                        games = uiState.topRatedGames,
-                        savedGameIds = uiState.savedGameIds,
-                        onAddClick = { game -> viewModel.onAddGameClick(game) },
-                        onGameClick = onGameClick,
-                        onRemoveClick = { game -> viewModel.onRemoveGameClick(game) }
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(40.dp))
-
-            if(uiState.recommendedGames.isNotEmpty()) {
-                when {
-                    uiState.isLoadingRecommended -> {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(200.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            CircularProgressIndicator()
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(1),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+            ) {
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    when {
+                        uiState.isLoadingTrending -> {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(200.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                CircularProgressIndicator()
+                            }
+                        }
+                        uiState.trendingError != null -> {
+                            Text(
+                                text = stringResource(R.string.error_prefix, uiState.trendingError ?: ""),
+                                color = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.padding(horizontal = 16.dp)
+                            )
+                        }
+                        else -> {
+                            GameCarousel(
+                                sectionTitle = stringResource(R.string.trending_games),
+                                games = uiState.trendingGames,
+                                savedGameIds = uiState.savedGameIds,
+                                onAddClick = { game -> viewModel.onAddGameClick(game) },
+                                onGameClick = onGameClick,
+                                onRemoveClick = { game -> viewModel.onRemoveGameClick(game) }
+                            )
                         }
                     }
-                    uiState.recommendedError != null -> {
-                        Text(
-                            text = stringResource(R.string.error_prefix, uiState.recommendedError ?: ""),
-                            color = MaterialTheme.colorScheme.error,
-                            modifier = Modifier.padding(horizontal = 16.dp)
-                        )
-                    }
-                    else -> {
-                        GameCarousel(
-                            sectionTitle = stringResource(R.string.because_you_played, uiState.recommendedSeed ?: ""),
-                            games = uiState.recommendedGames,
-                            savedGameIds = uiState.savedGameIds,
-                            onAddClick = { game -> viewModel.onAddGameClick(game) },
-                            onGameClick = onGameClick,
-                            onRemoveClick = { game -> viewModel.onRemoveGameClick(game) },
-                            onRefreshClick = { viewModel.loadRecommendedGames() }
-                        )
+                }
 
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    Column {
+                        Spacer(modifier = Modifier.height(40.dp))
+
+                        when {
+                            uiState.isLoadingTopRated -> {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(200.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    CircularProgressIndicator()
+                                }
+                            }
+                            uiState.topRatedError != null -> {
+                                Text(
+                                    text = stringResource(R.string.error_prefix, uiState.topRatedError ?: ""),
+                                    color = MaterialTheme.colorScheme.error,
+                                    modifier = Modifier.padding(horizontal = 16.dp)
+                                )
+                            }
+                            else -> {
+                                GameCarousel(
+                                    sectionTitle = stringResource(R.string.top_rated),
+                                    games = uiState.topRatedGames,
+                                    savedGameIds = uiState.savedGameIds,
+                                    onAddClick = { game -> viewModel.onAddGameClick(game) },
+                                    onGameClick = onGameClick,
+                                    onRemoveClick = { game -> viewModel.onRemoveGameClick(game) }
+                                )
+                            }
+                        }
+                    }
+                }
+
+                if(uiState.recommendedGames.isNotEmpty()) {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        Column {
+                            Spacer(modifier = Modifier.height(40.dp))
+
+                            when {
+                                uiState.isLoadingRecommended -> {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(200.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        CircularProgressIndicator()
+                                    }
+                                }
+                                uiState.recommendedError != null -> {
+                                    Text(
+                                        text = stringResource(R.string.error_prefix, uiState.recommendedError ?: ""),
+                                        color = MaterialTheme.colorScheme.error,
+                                        modifier = Modifier.padding(horizontal = 16.dp)
+                                    )
+                                }
+                                else -> {
+                                    GameCarousel(
+                                        sectionTitle = stringResource(R.string.because_you_played, uiState.recommendedSeed ?: ""),
+                                        games = uiState.recommendedGames,
+                                        savedGameIds = uiState.savedGameIds,
+                                        onAddClick = { game -> viewModel.onAddGameClick(game) },
+                                        onGameClick = onGameClick,
+                                        onRemoveClick = { game -> viewModel.onRemoveGameClick(game) },
+                                        onRefreshClick = { viewModel.loadRecommendedGames() }
+                                    )
+
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -266,7 +286,7 @@ fun GameCarousel(
                     modifier = Modifier.size(32.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.Refresh,
+                        painter = painterResource(R.drawable.ic_refresh),
                         contentDescription = "Refresh recommendations",
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(20.dp)
