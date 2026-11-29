@@ -55,6 +55,7 @@ class GameRepository (
         return api.queryGames(body).map { it.toUiModel() }
     }
 
+    //Reference: GenAI see prompt (17)
     suspend fun getSimilarGames(gameId: Int): List<GameUiModel> {
         val idQuery = """
             fields similar_games;

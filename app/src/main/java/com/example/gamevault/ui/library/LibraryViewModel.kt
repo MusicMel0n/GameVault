@@ -1,11 +1,14 @@
 package com.example.gamevault.ui.library
 
 import androidx.lifecycle.viewModelScope
+import com.example.gamevault.R
 import com.example.gamevault.data.local.GameEntity
 import com.example.gamevault.data.repostiory.GameRepository
-import com.example.gamevault.ui.model.GameUiModel
+import com.example.gamevault.ui.common.BaseLibraryViewModel
 import com.example.gamevault.ui.discover.DiscoverUiState
+import com.example.gamevault.ui.model.GameUiModel
 import com.example.gamevault.ui.model.toUiModel
+import com.example.gamevault.util.UiText
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -13,9 +16,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
-import android.util.Log
-
-import com.example.gamevault.ui.common.BaseLibraryViewModel
 
 data class LibraryUiState(
     val searchQuery: String = "",
@@ -23,7 +23,7 @@ data class LibraryUiState(
     val displayedGames: List<GameUiModel> = emptyList(),
     val selectedFilter: String = "All",
     val isGridView: Boolean = true,
-    val userMessage: String? = null,
+    val userMessage: UiText? = null,
     val randomBacklogGame: GameUiModel? = null
 )
 
@@ -108,11 +108,11 @@ class LibraryViewModel(
     fun pickRandomBacklogGame() {
         val backlogGames = _uiState.value.gamesInLibrary.filter { it.status == "Backlog" }
 
-        if(backlogGames.isEmpty()) {
+        if (backlogGames.isEmpty()) {
             _uiState.update {
                 it.copy(
                     randomBacklogGame = null,
-                    userMessage = "No games in your backlog to pick from"
+                    userMessage = UiText.StringResource(R.string.no_games_in_your_backlog_to_pick_from)
                 )
             }
             return
@@ -131,7 +131,6 @@ class LibraryViewModel(
                 userMessage = null
             )
         }
-
     }
 
     fun dismissRandomBacklogGame() {
@@ -147,5 +146,4 @@ class LibraryViewModel(
             current.copy(isGridView = !current.isGridView)
         }
     }
-
 }

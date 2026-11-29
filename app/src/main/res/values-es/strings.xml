@@ -36,4 +36,41 @@
     <string name="banner_content_description">Banner de %1$s</string>
     <string name="error_prefix">Error: %1$s</string>
     <string name="no_games_found">No se encontraron juegos para \"%1$s\"</string>
+
+    <string name="your_stats">Tus estadísticas</string>
+    <string name="all_time">Histórico</string>
+    <string name="total_games">Juegos totales</string>
+    <string name="games_completed">Juegos completados</string>
+    <string name="avg_rating">Valoración media</string>
+    <string name="currently_playing">Jugando actualmente</string>
+    <string name="library_breakdown">Desglose de biblioteca</string>
+    <string name="no_games_in_library_yet">Aún no hay juegos en la biblioteca</string>
+    <string name="single_game">1 juego</string>
+
+    <string name="because_you_played">Porque jugaste a %1$s</string>
+    <string name="random_backlog_pick">Tu juego pendiente al azar</string>
+    <string name="open_details">Ver detalles</string>
+    <string name="roll_again">Tirar de nuevo</string>
+    <string name="close">Cerrar</string>
+    <string name="no_games_in_backlog">No hay juegos pendientes en tu biblioteca</string>
+
+    <string name="game_added_to_library">%1$s añadido a la biblioteca</string>
+    <string name="failed_to_add_game">Error al añadir %1$s</string>
+    <string name="game_removed_from_library">%1$s eliminado de la biblioteca</string>
+    <string name="failed_to_remove_game">Error al eliminar %1$s</string>
+    <string name="failed_to_load_trending">Error al cargar juegos en tendencia</string>
+    <string name="failed_to_load_top_rated">Error al cargar juegos mejor valorados</string>
+    <string name="failed_to_load_recommended">Error al cargar recomendaciones</string>
+    <string name="failed_to_load_details">Error al cargar los detalles del juego</string>
+    <string name="game_not_found">Juego no encontrado</string>
+    <string name="search_failed">Búsqueda fallida</string>
+
+    <string name="added_to_library">%1$s añadido a la biblioteca</string>
+    <string name="failed_to_add">Error al añadir %1$s</string>
+    <string name="removed_from_library">%1$s eliminado de la biblioteca</string>
+    <string name="failed_to_remove">Error al eliminar %1$s</string>
+    <string name="failed_to_load_game_details">Error al cargar los detalles del juego</string>
+    <string name="failed_to_load_trending_games">Error al cargar los juegos en tendencia</string>
+    <string name="failed_to_load_recommended_games">Error al cargar los juegos recomendados</string>
+    <string name="no_games_in_your_backlog_to_pick_from">No hay juegos pendientes en tu lista para elegir</string>
 </resources>

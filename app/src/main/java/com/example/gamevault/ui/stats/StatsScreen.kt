@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -45,7 +46,6 @@ import com.example.gamevault.data.repostiory.GameRepository
 import com.example.gamevault.ui.model.GameUiModel
 import com.example.gamevault.ui.theme.BacklogGray
 import com.example.gamevault.ui.theme.CompletedGreen
-import com.example.gamevault.ui.theme.outlineDark
 
 @Composable
 fun StatsScreen(
@@ -73,7 +73,7 @@ fun StatsScreen(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            text = "Your Stats",
+            text = stringResource(R.string.your_stats),
             color = MaterialTheme.colorScheme.onBackground,
             fontSize = 24.sp,
             fontWeight = FontWeight.Bold,
@@ -83,8 +83,8 @@ fun StatsScreen(
         Spacer(modifier = Modifier.height(4.dp))
 
         Text(
-            text = "All Time",
-            color = outlineDark,
+            text = stringResource(R.string.all_time),
+            color = MaterialTheme.colorScheme.outline,
             fontSize = 14.sp,
             textAlign = TextAlign.Center
         )
@@ -98,14 +98,14 @@ fun StatsScreen(
             StatMetricCard(
                 icon = R.drawable.ic_grid_view,
                 iconTint = MaterialTheme.colorScheme.primary,
-                label = "Total Games",
+                label = stringResource(R.string.total_games),
                 value = formatGameCount(uiState.totalGames),
                 modifier = Modifier.weight(1f)
             )
             StatMetricCard(
                 icon = R.drawable.ic_check,
                 iconTint = MaterialTheme.colorScheme.primary,
-                label = "Games Completed",
+                label = stringResource(R.string.games_completed),
                 value = formatGameCount(uiState.gamesCompleted),
                 modifier = Modifier.weight(1f)
             )
@@ -120,14 +120,14 @@ fun StatsScreen(
             StatMetricCard(
                 icon = R.drawable.ic_star_outline,
                 iconTint = MaterialTheme.colorScheme.primary,
-                label = "Avg Rating",
+                label = stringResource(R.string.avg_rating),
                 value = uiState.avgRatingText,
                 modifier = Modifier.weight(1f)
             )
             StatMetricCard(
                 icon = R.drawable.ic_desktop_windows,
                 iconTint = MaterialTheme.colorScheme.primary,
-                label = "Currently Playing",
+                label = stringResource(R.string.currently_playing),
                 value = formatGameCount(uiState.currentlyPlaying),
                 modifier = Modifier.weight(1f)
             )
@@ -136,7 +136,7 @@ fun StatsScreen(
         Spacer(modifier = Modifier.height(28.dp))
 
         Text(
-            text = "Library Breakdown",
+            text = stringResource(R.string.library_breakdown),
             color = MaterialTheme.colorScheme.onBackground,
             fontSize = 22.sp,
             fontWeight = FontWeight.Bold,
@@ -145,45 +145,54 @@ fun StatsScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        Surface(
-            shape = RoundedCornerShape(18.dp),
-            color = MaterialTheme.colorScheme.surfaceContainer,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 24.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(24.dp)
+        if (uiState.gamesInLibrary.isNotEmpty()) {
+            Surface(
+                shape = RoundedCornerShape(18.dp),
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                modifier = Modifier.fillMaxWidth()
             ) {
-                DonutChart(
-                    completedPercent = uiState.completedPercent,
-                    playingPercent = uiState.playingPercent,
-                    backlogPercent = uiState.backlogPercent,
-                    modifier = Modifier.size(140.dp)
-                )
-
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 24.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(24.dp)
                 ) {
-                    BreakdownLegendItem(
-                        percent = uiState.completedPercent,
-                        label = "Completed",
-                        labelColor = CompletedGreen
+                    DonutChart(
+                        completedPercent = uiState.completedPercent,
+                        playingPercent = uiState.playingPercent,
+                        backlogPercent = uiState.backlogPercent,
+                        modifier = Modifier.size(140.dp)
                     )
-                    BreakdownLegendItem(
-                        percent = uiState.playingPercent,
-                        label = "Playing",
-                        labelColor = MaterialTheme.colorScheme.primary
-                    )
-                    BreakdownLegendItem(
-                        percent = uiState.backlogPercent,
-                        label = "Backlog",
-                        labelColor = BacklogGray
-                    )
+
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        BreakdownLegendItem(
+                            percent = uiState.completedPercent,
+                            label = stringResource(R.string.filter_completed),
+                            labelColor = CompletedGreen
+                        )
+                        BreakdownLegendItem(
+                            percent = uiState.playingPercent,
+                            label = stringResource(R.string.filter_playing),
+                            labelColor = MaterialTheme.colorScheme.primary
+                        )
+                        BreakdownLegendItem(
+                            percent = uiState.backlogPercent,
+                            label = stringResource(R.string.filter_backlog),
+                            labelColor = BacklogGray
+                        )
+                    }
                 }
             }
+        } else {
+            Text(
+                text = stringResource(R.string.no_games_in_library_yet),
+                color = MaterialTheme.colorScheme.outline,
+                fontSize = 16.sp,
+                textAlign = TextAlign.Center
+            )
         }
     }
 }
@@ -216,7 +225,7 @@ private fun StatMetricCard(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = label,
-                    color = outlineDark,
+                    color = MaterialTheme.colorScheme.outline,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Medium,
                     maxLines = 1
@@ -235,8 +244,9 @@ private fun StatMetricCard(
     }
 }
 
+@Composable
 private fun formatGameCount(count: Int): String {
-    return if (count == 1) "1 Game" else "$count Games"
+    return if (count == 1) stringResource(R.string.single_game) else stringResource(R.string.games_count, count)
 }
 
 //Reference: GenAI see prompt (15)

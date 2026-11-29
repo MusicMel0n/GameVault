@@ -22,8 +22,7 @@ import com.example.gamevault.R
 fun GameSearchBar(
     query: String,
     onQueryChange: (String) -> Unit,
-    onFilterClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     TextField(
         value = query,
@@ -35,15 +34,6 @@ fun GameSearchBar(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 15.sp
             )
-        },
-        leadingIcon = {
-            IconButton(onClick = onFilterClick) {
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_filter),
-                    contentDescription = stringResource(R.string.filter_games),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
         },
         trailingIcon = {
             Icon(

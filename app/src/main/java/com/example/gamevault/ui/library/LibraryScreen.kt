@@ -115,7 +115,7 @@ fun LibraryScreen(
 
     LaunchedEffect(uiState.userMessage) {
         uiState.userMessage?.let { message ->
-            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, message.asString(context), Toast.LENGTH_SHORT).show()
             viewModel.onMessageShown()
         }
     }
@@ -158,8 +158,7 @@ fun LibraryScreen(
             GameSearchBar(
                 query = uiState.searchQuery,
                 onQueryChange = { viewModel.onLibrarySearch(it) },
-                onFilterClick = { /* We will hook up filters later */ },
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
             )
 
             IconButton(onClick = { viewModel.toggleViewMode() }) {
@@ -358,7 +357,7 @@ private fun RandomBacklogDialog(
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         title = {
             Text(
-                text = "Your Random Backlog Pick",
+                text = stringResource(R.string.random_backlog_pick),
                 color = MaterialTheme.colorScheme.onSurface,
                 fontWeight = FontWeight.Bold
             )
@@ -380,16 +379,16 @@ private fun RandomBacklogDialog(
                     onOpenDetails(game)
                 }
             ) {
-                Text("Open Details")
+                Text(stringResource(R.string.open_details))
             }
         },
         dismissButton = {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TextButton(onClick = onShakeAgain) {
-                    Text("Roll Again")
+                    Text(stringResource(R.string.roll_again))
                 }
                 TextButton(onClick = onDismiss) {
-                    Text("Close")
+                    Text(stringResource(R.string.close))
                 }
             }
         }

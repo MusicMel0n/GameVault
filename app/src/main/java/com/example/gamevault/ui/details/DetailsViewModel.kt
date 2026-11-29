@@ -1,28 +1,27 @@
 package com.example.gamevault.ui.details
 
 import androidx.lifecycle.viewModelScope
+import com.example.gamevault.R
 import com.example.gamevault.data.repostiory.GameRepository
-import com.example.gamevault.ui.discover.DiscoverUiState
+import com.example.gamevault.ui.common.BaseLibraryViewModel
 import com.example.gamevault.ui.model.GameDetailsUiModel
 import com.example.gamevault.ui.model.GameUiModel
+import com.example.gamevault.util.UiText
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlin.coroutines.cancellation.CancellationException
-
-
-import com.example.gamevault.ui.common.BaseLibraryViewModel
 
 data class DetailsUiState(
     val gameDetails: GameDetailsUiModel? = null,
     val isLoadingDetails: Boolean = true,
-    val detailsError: String? = null,
+    val detailsError: UiText? = null,
     val isInLibrary: Boolean = false,
-    val userMessage: String? = null
+    val userMessage: UiText? = null
 )
+
 class DetailsViewModel(
     repository: GameRepository
 ) : BaseLibraryViewModel(repository) {
@@ -43,7 +42,7 @@ class DetailsViewModel(
                         it.copy(
                             gameDetails = null,
                             isLoadingDetails = false,
-                            detailsError = "Game not found"
+                            detailsError = UiText.StringResource(R.string.game_not_found)
                         )
                     }
                     return@launch
@@ -69,7 +68,7 @@ class DetailsViewModel(
                 _uiState.update {
                     it.copy(
                         isLoadingDetails = false,
-                        detailsError = e.message ?: "Failed to load game details"
+                        detailsError = (e.message ?: UiText.StringResource(R.string.failed_to_load_game_details)) as UiText?
                     )
                 }
             }

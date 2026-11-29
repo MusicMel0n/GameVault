@@ -62,7 +62,7 @@ fun DiscoverScreen(
 
     LaunchedEffect(uiState.userMessage) {
         uiState.userMessage?.let { message ->
-            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, message.asString(context), Toast.LENGTH_SHORT).show()
             viewModel.onMessageShown()
         }
     }
@@ -76,8 +76,7 @@ fun DiscoverScreen(
     ) {
         GameSearchBar(
             query = uiState.searchQuery,
-            onQueryChange = { viewModel.onSearch(it) },
-            onFilterClick = { /* We will hook up filters later */ }
+            onQueryChange = { viewModel.onSearch(it) }
         )
 
         Spacer(modifier = Modifier.height(40.dp))
@@ -215,7 +214,7 @@ fun DiscoverScreen(
                     }
                     else -> {
                         GameCarousel(
-                            sectionTitle = "Because you played ${uiState.recommendedSeed}",
+                            sectionTitle = stringResource(R.string.because_you_played, uiState.recommendedSeed ?: ""),
                             games = uiState.recommendedGames,
                             savedGameIds = uiState.savedGameIds,
                             onAddClick = { game -> viewModel.onAddGameClick(game) },

@@ -35,4 +35,40 @@
     <string name="banner_content_description">%1$s banner</string>
     <string name="error_prefix">Error: %1$s</string>
     <string name="no_games_found">No games found for \"%1$s\"</string>
+
+    <string name="your_stats">Your Stats</string>
+    <string name="all_time">All Time</string>
+    <string name="total_games">Total Games</string>
+    <string name="games_completed">Games Completed</string>
+    <string name="avg_rating">Avg Rating</string>
+    <string name="currently_playing">Currently Playing</string>
+    <string name="library_breakdown">Library Breakdown</string>
+    <string name="no_games_in_library_yet">No games in library yet</string>
+    <string name="single_game">1 Game</string>
+
+    <string name="because_you_played">Because you played %1$s</string>
+    <string name="random_backlog_pick">Your Random Backlog Pick</string>
+    <string name="open_details">Open Details</string>
+    <string name="roll_again">Roll Again</string>
+    <string name="close">Close</string>
+    <string name="no_games_in_backlog">No games in your backlog to pick from</string>
+
+    <string name="game_added_to_library">%1$s added to library</string>
+    <string name="failed_to_add_game">Failed to add %1$s</string>
+    <string name="game_removed_from_library">%1$s removed from library</string>
+    <string name="failed_to_remove_game">Failed to remove %1$s</string>
+    <string name="failed_to_load_trending">Failed to load trending games</string>
+    <string name="failed_to_load_top_rated">Failed to load top rated games</string>
+    <string name="failed_to_load_recommended">Failed to load recommended games</string>
+    <string name="failed_to_load_details">Failed to load game details</string>
+    <string name="game_not_found">Game not found</string>
+    <string name="search_failed">Search failed</string>
+    <string name="added_to_library">%1$s added to library</string>
+    <string name="failed_to_add">Failed to add %1$s</string>
+    <string name="removed_from_library">%1$s removed from library</string>
+    <string name="failed_to_remove">Failed to remove %1$s</string>
+    <string name="failed_to_load_game_details">Failed to load game details</string>
+    <string name="failed_to_load_trending_games">Failed to load trending games</string>
+    <string name="failed_to_load_recommended_games">Failed to load recommended games</string>
+    <string name="no_games_in_your_backlog_to_pick_from">No games in your backlog to pick from</string>
 </resources>

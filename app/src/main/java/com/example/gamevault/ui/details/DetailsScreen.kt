@@ -121,7 +121,7 @@ fun DetailsScreen(
     val context = LocalContext.current
     LaunchedEffect(uiState.userMessage) {
         uiState.userMessage?.let { message ->
-            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, message.asString(context), Toast.LENGTH_SHORT).show()
             viewModel.onMessageShown()
         }
     }
