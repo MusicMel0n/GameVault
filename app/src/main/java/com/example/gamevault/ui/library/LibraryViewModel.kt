@@ -22,6 +22,7 @@ data class LibraryUiState(
     val gamesInLibrary: List<GameUiModel> = emptyList(),
     val displayedGames: List<GameUiModel> = emptyList(),
     val selectedFilter: String = "All",
+    val isGridView: Boolean = true,
     val userMessage: String? = null,
     val randomBacklogGame: GameUiModel? = null
 )
@@ -138,6 +139,12 @@ class LibraryViewModel(
             it.copy(
                 randomBacklogGame = null
             )
+        }
+    }
+
+    fun toggleViewMode() {
+        _uiState.update { current ->
+            current.copy(isGridView = !current.isGridView)
         }
     }
 

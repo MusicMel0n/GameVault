@@ -29,6 +29,7 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -88,8 +89,7 @@ fun LibraryScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
-    var isGridView by remember { mutableStateOf(true) }
-    var selectedFilter by remember { mutableStateOf("All") }
+    var selectedFilter by rememberSaveable { mutableStateOf(uiState.selectedFilter) }
 
     ShakeDetector(
         enabled = uiState.randomBacklogGame == null,
@@ -162,20 +162,20 @@ fun LibraryScreen(
                 modifier = Modifier.weight(1f)
             )
 
-            IconButton(onClick = { isGridView = true }) {
+            IconButton(onClick = { viewModel.toggleViewMode() }) {
                 Icon(
                     painter = painterResource(id = R.drawable.ic_grid_view),
                     contentDescription = stringResource(R.string.grid_view),
-                    tint = if (isGridView) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    tint = if (uiState.isGridView) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(30.dp)
                 )
             }
 
-            IconButton(onClick = { isGridView = false }) {
+            IconButton(onClick = { viewModel.toggleViewMode() }) {
                 Icon(
                     painter = painterResource(id = R.drawable.ic_list_view),
                     contentDescription = stringResource(R.string.list_view),
-                    tint = if (isGridView) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
+                    tint = if (uiState.isGridView) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(35.dp)
                 )
             }
@@ -212,7 +212,7 @@ fun LibraryScreen(
             }
         }
 
-        if (isGridView) {
+        if (uiState.isGridView) {
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(minSize = 150.dp),
                 contentPadding = PaddingValues(16.dp),
