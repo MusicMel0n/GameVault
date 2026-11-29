@@ -36,7 +36,8 @@ data class IgdbGameDto(
     val artworks: List<IgdbImageDto>? = null,
     val screenshots: List<IgdbImageDto>? = null,
     val genres: List<IgdbGenreDto>? = null,
-    @SerializedName("involved_companies") val involvedCompanies: List<IgdbInvolvedCompanyDto>? = null
+    @SerializedName("involved_companies") val involvedCompanies: List<IgdbInvolvedCompanyDto>? = null,
+    @SerializedName("similar_games") val similarGames: List<Int>? = null
 )
 data class IgdbImageDto(
     val url: String? = null

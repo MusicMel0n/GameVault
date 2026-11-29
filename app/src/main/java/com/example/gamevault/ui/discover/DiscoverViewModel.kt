@@ -9,6 +9,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
@@ -32,7 +33,14 @@ data class DiscoverUiState(
     val userMessage: String? = null,
 
     val savedGameIds: Set<Int> = emptySet(),
+
+    val recommendedGames: List<GameUiModel> = emptyList(),
+    val recommendedSeed: String? = null,
+    val isLoadingRecommended: Boolean = true,
+    val recommendedError: String? = null
 )
+
+private var currentSeedId: Int? = null
 
 class DiscoverViewModel(
     repository: GameRepository
@@ -44,7 +52,13 @@ class DiscoverViewModel(
     init {
         viewModelScope.launch {
             repository.getSavedGameIds().collect { ids ->
-                _uiState.update { it.copy(savedGameIds = ids) }
+                _uiState.update {
+                    it.copy(savedGameIds = ids)
+                }
+
+                if(currentSeedId == null || currentSeedId !in ids) {
+                    loadRecommendedGames(ids)
+                }
             }
         }
         loadTrendingGames()
@@ -150,5 +164,43 @@ class DiscoverViewModel(
 
     fun onMessageShown() {
         _uiState.update { it.copy(userMessage = null) }
+    }
+
+    fun loadRecommendedGames(savedIds: Set<Int> = _uiState.value.savedGameIds) {
+
+        viewModelScope.launch {
+            val id = savedIds.randomOrNull()
+            currentSeedId = id
+            if (id == null || id !in savedIds) {
+                _uiState.update {
+                    it.copy(
+                        recommendedGames = emptyList(),
+                        recommendedSeed = null,
+                        recommendedError = null,
+                        isLoadingRecommended = false
+                    )
+                }
+                return@launch
+            }
+
+            _uiState.update { it.copy(isLoadingRecommended = true, recommendedError = null) }
+            try {
+                val games = repository.getSimilarGames(id)
+                _uiState.update {
+                    it.copy(
+                        recommendedGames = games,
+                        isLoadingRecommended = false,
+                        recommendedSeed = repository.getGameFromLibrary(id).firstOrNull()?.title
+                    )
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isLoadingRecommended = false,
+                        recommendedError = e.message ?: "Failed to load recommended games"
+                    )
+                }
+            }
+        }
     }
 }

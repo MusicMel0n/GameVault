@@ -55,6 +55,31 @@ class GameRepository (
         return api.queryGames(body).map { it.toUiModel() }
     }
 
+    suspend fun getSimilarGames(gameId: Int): List<GameUiModel> {
+        val idQuery = """
+            fields similar_games;
+            where id = $gameId;
+        """.toApicalypseBody()
+
+        val similarIds = api.queryGames(idQuery)
+            .firstOrNull()
+            ?.similarGames
+            .orEmpty()
+            .distinct()
+            .take(15)
+
+        if (similarIds.isEmpty()) return emptyList()
+
+        val detailsQuery = """
+            fields name, rating, aggregated_rating, cover.url;
+            where id = (${similarIds.joinToString(",")});
+            limit 15;
+        """.toApicalypseBody()
+
+        return api.queryGames(detailsQuery)
+            .map { it.toUiModel() }
+    }
+
     //Converts igdb api response to ui model mappings
     private fun IgdbGameDto.toUiModel(): GameUiModel {
         //Convert IGDB url response to format we need and changes it to high res cover

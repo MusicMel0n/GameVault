@@ -2,12 +2,18 @@ package com.example.gamevault.ui.discover
 
 import android.widget.Toast
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -50,6 +56,7 @@ fun DiscoverScreen(
         }
     }
 ) {
+    val scrollState = rememberScrollState()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
@@ -65,6 +72,7 @@ fun DiscoverScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .padding(16.dp)
+            .verticalScroll(scrollState)
     ) {
         GameSearchBar(
             query = uiState.searchQuery,
@@ -183,6 +191,42 @@ fun DiscoverScreen(
                     )
                 }
             }
+
+            Spacer(modifier = Modifier.height(40.dp))
+
+            if(uiState.recommendedGames.isNotEmpty()) {
+                when {
+                    uiState.isLoadingRecommended -> {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(200.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator()
+                        }
+                    }
+                    uiState.recommendedError != null -> {
+                        Text(
+                            text = stringResource(R.string.error_prefix, uiState.recommendedError ?: ""),
+                            color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.padding(horizontal = 16.dp)
+                        )
+                    }
+                    else -> {
+                        GameCarousel(
+                            sectionTitle = "Because you played ${uiState.recommendedSeed}",
+                            games = uiState.recommendedGames,
+                            savedGameIds = uiState.savedGameIds,
+                            onAddClick = { game -> viewModel.onAddGameClick(game) },
+                            onGameClick = onGameClick,
+                            onRemoveClick = { game -> viewModel.onRemoveGameClick(game) },
+                            onRefreshClick = { viewModel.loadRecommendedGames() }
+                        )
+
+                    }
+                }
+            }
         }
     }
 }
@@ -198,16 +242,39 @@ fun GameCarousel(
     onAddClick: (GameUiModel) -> Unit,
     onRemoveClick: (GameUiModel) -> Unit,
     onGameClick: (GameUiModel) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onRefreshClick: (() -> Unit)? = null
 ) {
     Column(modifier = modifier) {
-        Text(
-            text = sectionTitle,
-            color = MaterialTheme.colorScheme.onBackground,
-            fontSize = 18.sp,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(horizontal = 16.dp)
-        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = sectionTitle,
+                color = MaterialTheme.colorScheme.onBackground,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.weight(1f)
+            )
+
+            if (onRefreshClick != null) {
+                IconButton(
+                    onClick = onRefreshClick,
+                    modifier = Modifier.size(32.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Refresh,
+                        contentDescription = "Refresh recommendations",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
+        }
 
         Spacer(modifier = Modifier.height(20.dp))
 
@@ -215,14 +282,14 @@ fun GameCarousel(
             contentPadding = PaddingValues(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            items(games) {
-                game -> GameCard(
-                        game = game,
-                        isInLibrary = game.id in savedGameIds,
-                        onAddClick = onAddClick,
-                        onRemoveClick = onRemoveClick,
-                        onGameClick = onGameClick
-                    )
+            items(games, key = { it.id }) { game ->
+                GameCard(
+                    game = game,
+                    isInLibrary = game.id in savedGameIds,
+                    onAddClick = onAddClick,
+                    onRemoveClick = onRemoveClick,
+                    onGameClick = onGameClick
+                )
             }
         }
     }
